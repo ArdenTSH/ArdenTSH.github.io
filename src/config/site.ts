@@ -17,7 +17,7 @@ export const site = {
   // the lines are joined with single spaces at build time.
   // Proportion rule: this states what Arden is AT. The islands below are the
   // linked list, so don't enumerate the record or the quantum-gravity routes
-  // here -- those live on the cards and on /research/gravity.
+  // here -- those live on the cards and on /research/gravity (offline for now).
   // NOTE: this string is rendered with set:html on the home page, so it may
   // contain a link. Keep any markup to a plain <a>.
   intro: [
@@ -44,11 +44,16 @@ export interface ResearchArea {
   eyebrow?: string; // kicker above the page h1 (defaults to "Research direction")
   blurb: string;
   icon: string; // Tabler icon name, e.g. "tabler:atom"
+  // true = taken off the live site. No page is built for it and it leaves the
+  // home cards and the dock, while its entry here and its write-up in
+  // src/content/research/ stay in the repo. Delete the flag to bring it back.
+  offline?: boolean;
 }
 
 // Order = display order on the home page and in the dock. Lead with the current
-// focus; reorder freely.
-export const researchAreas: ResearchArea[] = [
+// focus; reorder freely. This is the full list, including anything offline; the
+// site reads `researchAreas` below, which is the live subset.
+const allResearchAreas: ResearchArea[] = [
   {
     slug: "neutrino",
     label: "Neutrinos & machine learning",
@@ -77,7 +82,10 @@ export const researchAreas: ResearchArea[] = [
     icon: "tabler:shield",
   },
   {
-    // Formerly "cosmology"; /research/cosmology redirects here (astro.config.mjs).
+    // Formerly "cosmology". OFFLINE for now: while it is, /research/gravity and
+    // /research/cosmology both redirect to the home page (astro.config.mjs).
+    // To restore: delete `offline` here and put the redirects back as noted there.
+    offline: true,
     slug: "gravity",
     label: "Quantum gravity",
     short: "Gravity",
@@ -87,6 +95,10 @@ export const researchAreas: ResearchArea[] = [
     icon: "tabler:planet",
   },
 ];
+
+// What the site builds and links: the home cards, the dock and the
+// /research/<slug> routes all read this.
+export const researchAreas: ResearchArea[] = allResearchAreas.filter((a) => !a.offline);
 
 // ── Eden — the venture (a standalone page at /eden, NOT a research direction).
 // Thesis + problem + an honest status line; no named people, no unverified
@@ -102,7 +114,7 @@ export const eden = {
   // `href` for the arXiv URL once it exists and the local copy can go.
   paper: {
     title:
-      "Verification Belongs in the Laboratory: Scalable Oversight and Steering for Machine-Generated Science",
+      "Verification Belongs in the Lab: Scalable Oversight and Steering for Machine-Generated Science",
     href: "/papers/alethic-complexity.pdf",
     // The status line under the title. The venue is a link, so the line is held
     // as the text either side of it: it renders OUTSIDE the paper's own download
@@ -181,7 +193,7 @@ export const eden = {
         {
           heading: "The trusted base",
           body: [
-            "What must be trusted is a set of libraries indexed by kind and small enough to read: the functions a check may call to read evidence, the tests that decide whether a proposed rival is admissible, the methods that turn a hypothesis into a predicted observation, the methods that say how much observation separates two hypotheses, and one checker predicate per class of evidence.",
+            "What must be trusted is a set of libraries small enough to read: the functions a check may call to read evidence, the tests that decide whether a proposed rival is admissible, the methods that turn a hypothesis into a predicted observation, the methods that say how much observation separates two hypotheses, and one checker predicate per class of evidence. In Aletheia that comes to 2,164 lines of code.",
             "A record drawing on other instruments or other kinds of claim is adjudicated by adding entries. That is by design. These libraries should be expanded in versions, upheld openly, sourced communally, and remain human-legible.",
           ],
         },
@@ -190,8 +202,8 @@ export const eden = {
     {
       heading: "Results",
       body: [
-        "Most of the 55 first-stage targets sit in one group that is largely earnable by restating the claim. The comparison carrying the weight is the 20 targets outside it, the ones the claim alone cannot reach. There the layer reaches 20; the best unlayered condition, given seven attempts at matched output, reaches 14.",
-        "The sharper result is about where verification has to happen. From the evidence available when the claims were made, no verifier reproduces the published adjudication, including the system the benchmark scores against. Granted the one analysis the layer asked for, it reaches that adjudication on all 40 compounds.",
+        "Most of the 55 first-stage targets sit in one group that is largely earnable by restating the claim. The comparison carrying the weight is the 20 targets outside it, the ones the claim alone cannot reach. There the layer reaches 20; the unlayered baseline, given the same number of model calls and 2.4 times the layer's output tokens, reaches 15.",
+        "The sharper result is about where verification has to happen. The second stage is scored against the pass or flag decisions of an external comparator. From the evidence available when the claims were made, no verifier reproduces those decisions, including the comparator itself. Granted the one analysis the layer asked for, a re-refinement of data already deposited, it agrees with the comparator on all 40 compounds.",
       ],
       parts: [
         {
@@ -204,7 +216,7 @@ export const eden = {
         {
           heading: "Scalable oversight",
           body: [
-            "What must be trusted for a refutation to count is around a thousand lines, standard library only, sharing no code with the layer or with the models that wrote the checks. It holds one predicate per class of evidence, so it grows with the variety of a record rather than its volume, and adding compounds adds none of it. The trusted code needed to adjudicate a fixed share of the record grows far more slowly than the record.",
+            "What must be trusted for a refutation to count is 697 lines of code, standard library only, sharing no code with the layer or with the models that wrote the checks. It holds one predicate per class of evidence, so it grows with the number of evidence classes rather than the number of claims, and adding compounds adds none of it. The trusted code needed to adjudicate a fixed share of the record grows far more slowly than the record.",
           ],
         },
       ],
@@ -224,7 +236,7 @@ export const eden = {
         {
           heading: "Scalability",
           body: [
-            "The second conjecture is that this holds wherever the record comes from: the cost of oversight tracks the variety of a record and not its volume. A domain in which the number of kinds of evidence grows with the number of claims would refute it.",
+            "The second conjecture is that the slow growth measured here holds wherever the record comes from: the cost of oversight tracks the variety of a record and not its volume. A domain in which the number of kinds of evidence grows with the number of claims would refute it.",
           ],
         },
         {
