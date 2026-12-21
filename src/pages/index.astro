@@ -16,6 +16,7 @@ import { researchAreas, site, eden } from "../config/site";
     <h1>{site.name}</h1>
     {site.tagline && <p class="lead">{site.tagline}</p>}
     <p class="text-secondary intro" set:html={site.intro}></p>
+    {site.aims && <p class="text-secondary intro">{site.aims}</p>}
     <p class="hero-actions">
       <a class="hero-action" href="/cv/Arden_Tsang_CV.pdf" download>
         <Icon name="tabler:download" aria-hidden="true" /> Download my CV
@@ -85,6 +86,9 @@ import { researchAreas, site, eden } from "../config/site";
   }
   .intro {
     font-size: var(--text-md);
+  }
+  .intro + .intro {
+    margin-top: var(--space-3);
   }
   .card-link {
     display: block;

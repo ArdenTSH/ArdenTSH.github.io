@@ -24,8 +24,8 @@ the detector itself.
 
 What quantisation actually costs you when a convolutional network for neutrino
 interaction recognition has to run on a two-watt accelerator. Co-authored with
-collaborators at King's, Cambridge, Rochester, Fermilab and Milan, and submitted
-to EPJC. My part was the training and quantisation side.
+collaborators at King's, Cambridge, Rochester, Fermilab and Milan, and now under
+review at EPJC in revised form. My part was the training and quantisation side.
 
 ### The setup
 
@@ -143,5 +143,5 @@ it give back.
 
 ## Outputs
 
-- *Physics at the Edge: benchmarking quantisation techniques and the Edge TPU for neutrino interaction recognition.* Co-author. [arXiv:2603.24607](https://arxiv.org/abs/2603.24607), submitted to EPJC.
+- *Physics at the Edge: benchmarking quantisation techniques and the Edge TPU for neutrino interaction recognition.* Co-author. [arXiv:2603.24607](https://arxiv.org/abs/2603.24607), revised version under review at EPJC.
 - Poster, AI for Science Conference, Alan Turing Institute, London, March 2026.

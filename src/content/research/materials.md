@@ -128,8 +128,9 @@ setting finds both.
 
 ### Where it's heading
 
-I am first-authoring a manuscript on this work, with submission targeted for
-September 2026. Beyond the paper, the machinery generalises: I have extended
+Anastasia Kuchmina and I are joint first authors of a
+[preprint](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15012403/v1) on this
+work, posted on ChemRxiv in November 2026. Beyond the paper, the machinery generalises: I have extended
 the swarm search to **C₈O₂ and C₈S₂**, automated kinetic-state discovery with
 PySoftK, and started interpretability work on **random-forest feature
 attribution**, asking the surrogate models to say *why* they rank structures

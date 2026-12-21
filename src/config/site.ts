@@ -21,17 +21,33 @@ export const site = {
   // NOTE: this string is rendered with set:html on the home page, so it may
   // contain a link. Keep any markup to a plain <a>.
   intro: [
-    "I am starting the MASt in Astrophysics at Cambridge, after a BSc in Physics",
+    "I am doing the MASt in Astrophysics at Cambridge, after a BSc in Physics",
     "with Theoretical Physics at King's College London.",
-    "The physics I want is phenomenology for quantum gravity.",
+    "I want to understand what neural networks learn from physical systems,",
+    "and use that to make AI safer and to find new physics.",
     "I build machine learning for physics: quantised neural networks with EdgeAI, mechanistic",
     "interpretability tooling and quantum machine learning for a neutrino experiment at King's",
     "(<a href=\"https://arxiv.org/abs/2603.24607\" target=\"_blank\" rel=\"noopener\">paper</a>),",
-    "as well as particle-swarm structure search for carbon nanoclusters, which I am first-authoring a paper on.",
+    "as well as particle-swarm structure search for carbon nanoclusters, where I am joint first author of a",
+    "<a href=\"https://chemrxiv.org/doi/full/10.26434/chemrxiv.15012403/v1\" target=\"_blank\" rel=\"noopener\">preprint</a>.",
     "Alongside that I run Eden, a verification layer for automated laboratories,",
     "supported by a <a href=\"https://blog.cosmos-institute.org/p/announcing-80-new-cosmos-grantees\" target=\"_blank\" rel=\"noopener\">Cosmos Institute grant</a>.",
+    "My sole-authored <a href=\"https://openreview.net/forum?id=bg86hkkv7G\" target=\"_blank\" rel=\"noopener\">paper</a>",
+    "on it was presented at the NeurIPS 2026 AI for Science workshop.",
+    "For my Part III project, with Dr Alex Jenkins and Prof. Hiranya Peiris, I model the",
+    "gravitational-wave background from massive black hole binaries.",
     "I am working on technical epistemics for science, so that we can trust autonomous science, steer it,",
     "and one day point it at the hardest problems: climate, alignment, quantum gravity.",
+  ].join(" "),
+  // The hero's closing paragraph: the statement of aims from the top of the CV,
+  // rendered as its own paragraph under `intro`. Plain text. Set it to "" and
+  // the paragraph disappears.
+  aims: [
+    "I want to steer powerful technologies toward understanding the cosmos, and to make sure that,",
+    "as machines take on more of science, our understanding and oversight keep pace.",
+    "As an academic, I hope to lead research that brings physics to the study of intelligence",
+    "and AI to theoretical physics, and to teach.",
+    "Alongside research, I want to advise on the governance of machine-enabled science.",
   ].join(" "),
   // Public contact address (used by the dock's Contact links).
   email: "arden.tsang@gmail.com",
@@ -120,10 +136,10 @@ export const eden = {
     // as the text either side of it: it renders OUTSIDE the paper's own download
     // link, because an anchor inside an anchor is invalid.
     status: {
-      before: "Accepted at the ",
-      venue: "AI for Science workshop (NeurIPS 2026)",
+      before: "Presented as a poster at the ",
+      venue: "AI for Science workshop, NeurIPS 2026",
       venueHref: "https://ai4sciencecommunity.github.io/neurips26.html",
-      after: ", Sydney, December 2026. Longer version on arXiv, link to follow.",
+      after: ", Sydney, December 2026.",
     },
   },
   // Public artefacts linked from the /eden page header. The layer repository is
@@ -140,6 +156,10 @@ export const eden = {
     cosmos: "https://www.cosmos-institute.org/",
     fire: "https://www.fire.org/",
     programme: "AI x Truth-Seeking grant",
+    // Plain text that follows the funding sentence in the same line. Delete it
+    // and the line ends at the grant.
+    after:
+      "I was selected for SYNC 3.0, the eight-week venture programme of Founders at the University of Cambridge, in October 2026. I am invited to the Cosmos Symposium in Austin in February 2027.",
     // The grant card, shown once at the foot of the page. Remove this line and
     // the figure disappears; nothing else depends on it.
     card: "/images/cosmos-grant.jpg",

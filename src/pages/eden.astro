@@ -57,6 +57,7 @@ import { eden } from "../config/site";
           <a href={eden.funding.announcement} target="_blank" rel="noopener">Funded</a> by the{" "}
           <a href={eden.funding.cosmos} target="_blank" rel="noopener">Cosmos Institute</a> and{" "}
           <a href={eden.funding.fire} target="_blank" rel="noopener">FIRE</a>, {eden.funding.programme}.
+          {eden.funding.after && ` ${eden.funding.after}`}
         </p>
       )
     }
