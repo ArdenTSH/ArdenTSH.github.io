@@ -23,32 +23,37 @@ export const site = {
   intro: [
     "I am doing the MASt in Astrophysics at Cambridge, after a BSc in Physics",
     "with Theoretical Physics at King's College London.",
-    "I want to understand what neural networks learn from physical systems,",
+    "I aim to understand what neural networks learn from physical systems,",
     "and use that to make AI safer and to find new physics.",
-    "I build machine learning for physics: quantised neural networks with EdgeAI, mechanistic",
-    "interpretability tooling and quantum machine learning for a neutrino experiment at King's",
-    "(<a href=\"https://arxiv.org/abs/2603.24607\" target=\"_blank\" rel=\"noopener\">paper</a>),",
-    "as well as particle-swarm structure search for carbon nanoclusters, where I am joint first author of a",
-    "<a href=\"https://chemrxiv.org/doi/full/10.26434/chemrxiv.15012403/v1\" target=\"_blank\" rel=\"noopener\">preprint</a>.",
-    "Alongside that I run Eden, a verification layer for automated laboratories,",
-    "supported by a <a href=\"https://blog.cosmos-institute.org/p/announcing-80-new-cosmos-grantees\" target=\"_blank\" rel=\"noopener\">Cosmos Institute grant</a>.",
-    "My sole-authored <a href=\"https://openreview.net/forum?id=bg86hkkv7G\" target=\"_blank\" rel=\"noopener\">paper</a>",
-    "on it was presented at the NeurIPS 2026 AI for Science workshop.",
-    "For my Part III project, with Dr Alex Jenkins and Prof. Hiranya Peiris, I model the",
-    "gravitational-wave background from massive black hole binaries.",
-    "I am working on technical epistemics for science, so that we can trust autonomous science, steer it,",
-    "and one day point it at the hardest problems: climate, alignment, quantum gravity.",
   ].join(" "),
-  // The hero's closing paragraph: the statement of aims from the top of the CV,
-  // rendered as its own paragraph under `intro`. Plain text. Set it to "" and
+  // The hero's second paragraph: the statement of aims from the top of the CV,
+  // with the technical-epistemics line folded in. Plain text. Set it to "" and
   // the paragraph disappears.
   aims: [
     "I want to steer powerful technologies toward understanding the cosmos, and to make sure that,",
     "as machines take on more of science, our understanding and oversight keep pace.",
+    "To that end I work on technical epistemics for science, so that we can trust autonomous science",
+    "and one day point it at the hardest problems: climate, alignment, quantum gravity.",
     "As an academic, I hope to lead research that brings physics to the study of intelligence",
     "and AI to theoretical physics, and to teach.",
     "Alongside research, I want to advise on the governance of machine-enabled science.",
   ].join(" "),
+  // What I am doing now, as a bulleted list under the CV link. One entry per
+  // bullet. Rendered with set:html, so an entry may hold a plain <a>. Empty the
+  // list and it disappears.
+  current: [
+    "I build machine learning for physics: quantised neural networks with EdgeAI, mechanistic " +
+      "interpretability tooling and quantum machine learning for a neutrino experiment at King's " +
+      "(<a href=\"https://arxiv.org/abs/2603.24607\" target=\"_blank\" rel=\"noopener\">paper</a>).",
+    "I work on particle-swarm structure search for carbon nanoclusters, where I am joint first author of a " +
+      "<a href=\"https://chemrxiv.org/doi/full/10.26434/chemrxiv.15012403/v1\" target=\"_blank\" rel=\"noopener\">preprint</a>.",
+    "I run Eden, a verification layer for automated laboratories, supported by a " +
+      "<a href=\"https://blog.cosmos-institute.org/p/announcing-80-new-cosmos-grantees\" target=\"_blank\" rel=\"noopener\">Cosmos Institute grant</a>. " +
+      "My sole-authored <a href=\"https://openreview.net/forum?id=bg86hkkv7G\" target=\"_blank\" rel=\"noopener\">paper</a> " +
+      "on it was presented at the NeurIPS 2026 AI for Science workshop.",
+    "For my Part III project, with Dr Alex Jenkins and Prof. Hiranya Peiris, I model the " +
+      "gravitational-wave background from massive black hole binaries.",
+  ],
   // Public contact address (used by the dock's Contact links).
   email: "arden.tsang@gmail.com",
 };
