@@ -2,10 +2,11 @@
   Neutrino + ML write-up. Edit this file to change /research/neutrino.
   Title + blurb live in src/config/site.ts; the prose below is the page body.
 
-  ISLAND SKELETON (see src/pages/research/[slug].astro):
-    • text before the first heading -> the INTRO island
-    • "## ..."  -> a SECTION-LEAD island (merges with the first "###" under it)
-    • "### ..." -> a PART island
+  HOW IT IS SPLIT (see src/pages/research/[slug].astro):
+    • text before the first heading -> the opening
+    • "## ..."  -> a section (carries the first "###" under it)
+    • "### ..." -> a part of that section
+  The paper at the top of the page is `papers.edge` in src/config/site.ts.
 
   Numbers in "What the numbers show" come from arXiv:2603.24607v2 (Tables 1-3).
   Do not edit them without checking the paper.
@@ -24,8 +25,8 @@ the detector itself.
 
 What quantisation actually costs you when a convolutional network for neutrino
 interaction recognition has to run on a two-watt accelerator. Co-authored with
-collaborators at King's, Cambridge, Rochester, Fermilab and Milan, and now under
-review at EPJC in revised form. My part was the training and quantisation side.
+collaborators at King's, Cambridge, Rochester, Fermilab and Milan, and now accepted
+for publication in EPJC. My part was the training and quantisation side.
 
 ### The setup
 
@@ -140,8 +141,3 @@ from system power and the time a job occupies the processor while the classical
 side is measured directly. The question is the one the Edge TPU paper asks, put
 to a very different machine: what does the hardware take from you, and what does
 it give back.
-
-## Outputs
-
-- *Physics at the Edge: benchmarking quantisation techniques and the Edge TPU for neutrino interaction recognition.* Co-author. [arXiv:2603.24607](https://arxiv.org/abs/2603.24607), revised version under review at EPJC.
-- Poster, AI for Science Conference, Alan Turing Institute, London, March 2026.

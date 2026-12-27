@@ -1,0 +1,163 @@
+---
+// <DrawingLabel>: the label beside a drawing. It says what the drawing is, shows every way of
+// colouring it with the present one filled in and explained by a key, and carries the drawing's
+// other buttons. The words are in `drawings` in src/config/site.ts. It stays hidden without
+// JavaScript, because then there is no drawing to describe.
+import { drawings } from "../config/site";
+
+interface Props {
+  page: string;
+}
+const { page } = Astro.props;
+const { caption, short, opens, colours, detector, next } = drawings[page];
+---
+
+<aside class="label" aria-label="About the drawing" data-page={page} data-opens={opens} hidden>
+  <p class="caption"><span class="full" data-words={caption}></span><span class="short" data-words={short}></span></p>
+  {
+    colours && (
+      <div class="pick" role="group" aria-labelledby="label-colour">
+        <span id="label-colour">Colour</span>
+        <div class="ways">
+          {colours.map((c) => <button type="button" data-mode={c.mode}>{c.name}</button>)}
+        </div>
+      </div>
+    )
+  }
+  {
+    colours?.map((c) => c.key && (
+      <p class="key" data-key={c.mode} hidden>
+        {c.key.map((k) => <span style={`--c: ${k.colour}`}>{k.name}</span>)}
+      </p>
+    ))
+  }
+  {
+    (detector || next) && (
+      <div class="does">
+        {detector && <button type="button" data-detector data-hide={detector.hide} data-show={detector.show}>{detector.hide}</button>}
+        {next && <button type="button" data-next>{next}</button>}
+      </div>
+    )
+  }
+</aside>
+
+<style>
+  .label {
+    position: fixed;
+    z-index: 5;
+    right: var(--sq);
+    bottom: var(--sq);
+    display: grid;
+    justify-items: end;
+    gap: 9px;
+    max-width: calc(100vw - var(--right) - 2 * var(--sq));
+    padding: 12px 14px;
+    background: var(--paper);
+    box-shadow: 0 0 0 1px rgba(95, 72, 40, 0.22);
+    font-size: 15px;
+    line-height: 22px;
+  }
+  .label[hidden], .key[hidden] { display: none; }
+  .caption, .key { max-width: 400px; }
+  .caption { text-align: right; text-wrap: balance; }
+  .short { display: none; }
+
+  .label button { padding: 4px 12px; border: 1px solid var(--ink); }
+  .label button:hover { background: rgba(43, 43, 49, 0.12); }
+  .label button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+  .pick, .key, .does { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+  .pick { align-items: center; gap: 4px 10px; }
+  .ways { display: flex; }
+  .ways button + button { margin-left: -1px; }
+  .ways button:focus-visible { position: relative; z-index: 1; }
+  .key { gap: 0 16px; line-height: 24px; }
+  .key span::before {
+    content: "";
+    display: inline-block;
+    width: 16px;
+    height: 3px;
+    margin-right: 6px;
+    vertical-align: 4px;
+    background: var(--c);
+  }
+  .does { gap: 8px; }
+
+  /* Small screens: the label sits at the foot of the drawing and leaves with it. */
+  @media (max-width: 1040px) {
+    .label {
+      position: absolute;
+      top: calc(var(--open) - 12px);
+      right: 12px;
+      bottom: auto;
+      max-width: calc(100vw - 24px);
+      transform: translateY(-100%);
+    }
+  }
+  /* Phones, upright or on their side: only a short caption. */
+  @media (max-width: 600px), (max-width: 1040px) and (max-height: 500px) {
+    .label { padding: 7px 7px 7px 12px; font-size: 14px; }
+    .full, .key, .pick, .does { display: none; }
+    .short { display: inline; }
+  }
+</style>
+
+<script>
+  const label = document.querySelector<HTMLElement>("aside.label");
+  const canvas = document.querySelector<HTMLCanvasElement>(".drawing canvas");
+  if (label && canvas) {
+    const hooks = window as any;      // each drawing hangs its controls on window
+    const recall = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
+    const remember = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch {} };
+    const find = <T extends HTMLElement>(selector: string) => label.querySelector<T>(selector);
+
+    // ---- the caption: "{collision}" becomes the kind of collision on show, and the label is made
+    // as wide as its longest line
+    const caption = find(".caption")!;
+    const hug = () => {
+      caption.style.width = "";
+      const range = document.createRange();
+      range.selectNodeContents(caption);
+      const lines = [...range.getClientRects()].filter((r) => r.width);
+      if (lines.length) caption.style.width = Math.ceil(Math.max(...lines.map((r) => r.right)) - Math.min(...lines.map((r) => r.left))) + 1 + "px";
+    };
+    const say = () => {
+      const kind = canvas.dataset.collision ?? "";
+      for (const e of label.querySelectorAll<HTMLElement>("[data-words]"))
+        e.textContent = e.dataset.words!.replace("{collision}", kind.charAt(0).toUpperCase() + kind.slice(1));
+      hug();
+    };
+
+    // ---- the colours. Neutrino and Eden always open in colour; materials remembers your choice.
+    const paint: Record<string, (mode: string) => void> = {
+      neutrino: (mode) => hooks.nuSetColourMode?.(mode),
+      materials: (mode) => { hooks.psoSetColour?.(mode === "depth"); remember("pso-colour", mode === "depth" ? "on" : "off"); },
+      eden: (mode) => hooks.colliderSetMode?.(mode),
+    };
+    const page = label.dataset.page!, ways = [...label.querySelectorAll<HTMLButtonElement>("[data-mode]")];
+    const show = (mode?: string) => {
+      for (const way of ways) way.setAttribute("aria-pressed", String(way.dataset.mode === mode));
+      for (const key of label.querySelectorAll<HTMLElement>("[data-key]")) key.hidden = key.dataset.key !== mode;
+    };
+    show(page === "materials" && recall("pso-colour") === "on" ? "depth" : label.dataset.opens);
+    for (const way of ways) way.addEventListener("click", () => { paint[page]?.(way.dataset.mode!); show(way.dataset.mode); });
+
+    // ---- Eden's other two buttons
+    const detector = find<HTMLButtonElement>("[data-detector]"), next = find<HTMLButtonElement>("[data-next]");
+    if (detector) {
+      let on = recall("collider-barrel") !== "off";
+      const name = () => { detector.textContent = (on ? detector.dataset.hide : detector.dataset.show)!; };
+      name();
+      detector.addEventListener("click", () => { on = !on; hooks.colliderSetBarrel?.(on); remember("collider-barrel", on ? "on" : "off"); name(); });
+    }
+    next?.addEventListener("click", () => hooks.colliderRestart?.());
+    // with animations turned off the collision is drawn once and stays, so there is no new one to show
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) next?.remove();
+
+    label.hidden = false;
+    say();
+    addEventListener("collider:pattern", say);
+    document.fonts.ready.then(hug);
+    addEventListener("resize", hug);
+  }
+</script>

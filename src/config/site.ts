@@ -1,23 +1,21 @@
 // ─────────────────────────────────────────────────────────────────────────────
-//  SITE CONTENT — edit your copy here. This is the single place for the text
-//  that isn't a blog post (blog posts live as markdown in src/content/writing/).
+//  SITE CONTENT — edit your copy here. This is the single place for the text of
+//  the site, apart from the research write-ups (src/content/research/).
 //  Change a value, save, and the site updates.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const site = {
-  name: "Arden Tsang   (曾)善蘅",
-  // Small mono kicker above the name on the home hero.
+  name: "Arden Tsang",
+  // Follows the name in the browser tab. On the home page it is drawn from
+  // outlines (src/components/ChineseName.astro), so no Chinese font is loaded.
+  nameZh: "(曾)善蘅",
+  // The line above the name on the home page.
   eyebrow: "Theoretical & computational physics",
-  // One-line lead under the name. Intentionally EMPTY: a single line can only
-  // list the two tracks side by side, which amplifies the split rather than
-  // holding it. The paragraph below carries both. Put a string here and the
-  // lead renders again (Home + the /intro reveal island).
-  tagline: "",
   // The home hero paragraph. One sentence (or clause) per line for readability;
   // the lines are joined with single spaces at build time.
-  // Proportion rule: this states what Arden is AT. The islands below are the
+  // Proportion rule: this states what Arden is AT. The sections below are the
   // linked list, so don't enumerate the record or the quantum-gravity routes
-  // here -- those live on the cards and on /research/gravity (offline for now).
+  // here -- those live on their own pages (/research/gravity is offline for now).
   // NOTE: this string is rendered with set:html on the home page, so it may
   // contain a link. Keep any markup to a plain <a>.
   intro: [
@@ -26,7 +24,7 @@ export const site = {
     "I aim to understand what neural networks learn from physical systems,",
     "and use that to make AI safer and to find new physics.",
   ].join(" "),
-  // The hero's second paragraph: the statement of aims from the top of the CV,
+  // The second paragraph: the statement of aims from the top of the CV,
   // with the technical-epistemics line folded in. Plain text. Set it to "" and
   // the paragraph disappears.
   aims: [
@@ -38,40 +36,77 @@ export const site = {
     "and AI to theoretical physics, and to teach.",
     "Alongside research, I want to advise on the governance of machine-enabled science.",
   ].join(" "),
-  // What I am doing now, as a bulleted list under the CV link. One entry per
-  // bullet. Rendered with set:html, so an entry may hold a plain <a>. Empty the
-  // list and it disappears.
-  current: [
-    "I build machine learning for physics: quantised neural networks with EdgeAI, mechanistic " +
-      "interpretability tooling and quantum machine learning for a neutrino experiment at King's " +
-      "(<a href=\"https://arxiv.org/abs/2603.24607\" target=\"_blank\" rel=\"noopener\">paper</a>).",
-    "I work on particle-swarm structure search for carbon nanoclusters, where I am joint first author of a " +
-      "<a href=\"https://chemrxiv.org/doi/full/10.26434/chemrxiv.15012403/v1\" target=\"_blank\" rel=\"noopener\">preprint</a>.",
-    "I run Eden, a verification layer for automated laboratories, supported by a " +
-      "<a href=\"https://blog.cosmos-institute.org/p/announcing-80-new-cosmos-grantees\" target=\"_blank\" rel=\"noopener\">Cosmos Institute grant</a>. " +
-      "My sole-authored <a href=\"https://openreview.net/forum?id=bg86hkkv7G\" target=\"_blank\" rel=\"noopener\">paper</a> " +
-      "on it was presented at the NeurIPS 2026 AI for Science workshop.",
+  // What I am doing now: the list on the home page, papers first. One entry per
+  // point. Rendered with set:html, so an entry may hold a plain <a>.
+  now: [
+    '<a href="https://arxiv.org/abs/2603.24607">Physics at the Edge</a> (co-author, accepted for publication in EPJC) ' +
+      "benchmarks quantised neural networks with EdgeAI for a neutrino experiment at King's. " +
+      "I also build mechanistic interpretability tooling and quantum machine learning for it.",
+    '<a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15012403/v1">Continuous Metaheuristic Optimization of Carbon Nanoclusters</a> ' +
+      "(joint first author, preprint) searches for their most stable structures with a particle swarm.",
+    '<a href="https://openreview.net/forum?id=bg86hkkv7G">Verification Belongs in the Lab</a> (sole author), presented at the ' +
+      "NeurIPS 2026 AI for Science workshop, is the paper behind Eden, the verification layer for automated laboratories that I run, " +
+      'supported by a <a href="https://blog.cosmos-institute.org/p/announcing-80-new-cosmos-grantees">Cosmos Institute grant</a>.',
     "For my Part III project, with Dr Alex Jenkins and Prof. Hiranya Peiris, I model the " +
       "gravitational-wave background from massive black hole binaries.",
   ],
-  // Public contact address (used by the dock's Contact links).
+  // Public contact address, written out in full under Contact.
   email: "arden.tsang@gmail.com",
+  // The formatted CV, served from public/cv/.
+  cv: "/cv/Arden_Tsang_CV.pdf",
 };
+
+// ── The papers, each shown as a printed sheet at the top of its page. `authors`
+// and `lines` are rendered with set:html, so they may hold <b> and a plain <a>.
+export interface Paper {
+  title: string;
+  href: string;
+  authors: string;
+  lines: string[];
+}
+export const papers = {
+  edge: {
+    title: "Physics at the Edge: Benchmarking Quantisation Techniques and the Edge TPU for Neutrino Interaction Recognition",
+    href: "https://arxiv.org/abs/2603.24607",
+    authors: "S. Vergani, <b>A. S. H. Tsang</b>, et al.",
+    lines: [
+      "Co-author. Accepted for publication in EPJC. arXiv:2603.24607",
+      "Poster, AI for Science Conference, Alan Turing Institute, London, March 2026",
+    ],
+  },
+  carbon: {
+    title: "Continuous Metaheuristic Optimization of Carbon Nanoclusters: Global Minima and Finite-Temperature Thermodynamic Stability",
+    href: "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15012403/v1",
+    authors: "<b>A. S. H. Tsang</b>, A. Kuchmina, C. de Tomas, et al.",
+    lines: ["Joint first author. ChemRxiv preprint, November 2026"],
+  },
+  // Served from public/papers/. The filename is what lands in the reader's
+  // downloads, so it carries the term the paper actually uses. Swap `href` for
+  // the arXiv URL once it exists and the local copy can go.
+  eden: {
+    title: "Verification Belongs in the Lab: Scalable Oversight and Steering for Machine-Generated Science",
+    href: "/papers/alethic-complexity.pdf",
+    authors: "<b>Arden S. H. Tsang</b>",
+    lines: [
+      'Sole author. Poster at the <a href="https://ai4sciencecommunity.github.io/neurips26.html">AI for Science workshop, NeurIPS 2026</a>, Sydney, December 2026',
+    ],
+  },
+} satisfies Record<string, Paper>;
 
 export interface ResearchArea {
   slug: string;
   label: string;
-  short: string; // compact label for the dock's pull-apart
-  eyebrow?: string; // kicker above the page h1 (defaults to "Research direction")
+  short: string; // compact label for the list of pages at the foot
+  eyebrow?: string; // the line above the title: "Research Direction - …"
+  paper?: keyof typeof papers; // the paper shown at the top of the page
   blurb: string;
-  icon: string; // Tabler icon name, e.g. "tabler:atom"
   // true = taken off the live site. No page is built for it and it leaves the
-  // home cards and the dock, while its entry here and its write-up in
+  // home page and the menus, while its entry here and its write-up in
   // src/content/research/ stay in the repo. Delete the flag to bring it back.
   offline?: boolean;
 }
 
-// Order = display order on the home page and in the dock. Lead with the current
+// Order = display order on the home page and in the menus. Lead with the current
 // focus; reorder freely. This is the full list, including anything offline; the
 // site reads `researchAreas` below, which is the live subset.
 const allResearchAreas: ResearchArea[] = [
@@ -79,19 +114,19 @@ const allResearchAreas: ResearchArea[] = [
     slug: "neutrino",
     label: "Neutrinos & machine learning",
     short: "Neutrinos",
-    eyebrow: "Physics at the edge",
+    eyebrow: "Baryogenesis",
+    paper: "edge",
     blurb:
       "Machine learning that runs inside the detector: quantised CNNs, graph networks and interpretability for LArTPC triggers.",
-    icon: "tabler:cpu",
   },
   {
     slug: "materials",
     label: "Computational molecular & materials physics",
-    short: "Matter",
+    short: "Materials",
     eyebrow: "The Emergent Structure of Matter",
+    paper: "carbon",
     blurb:
       "Stochastic search and DFT for carbon nanoclusters and atmospheric clusters.",
-    icon: "tabler:atom",
   },
   {
     slug: "ai",
@@ -100,7 +135,6 @@ const allResearchAreas: ResearchArea[] = [
     eyebrow: "Inside the Black Box",
     blurb:
       "Frontier AI carries a non-trivial chance of catastrophic outcomes, and the systems taking on the most consequential decisions are the ones we can least explain. I work on understanding them.",
-    icon: "tabler:shield",
   },
   {
     // Formerly "cosmology". OFFLINE for now: while it is, /research/gravity and
@@ -113,11 +147,10 @@ const allResearchAreas: ResearchArea[] = [
     eyebrow: "Genesis",
     blurb:
       "The routes to quantum gravity that make contact with data: cosmological correlators, holography, gravity from entropy, gravitationally induced entanglement.",
-    icon: "tabler:planet",
   },
 ];
 
-// What the site builds and links: the home cards, the dock and the
+// What the site builds and links: the home page, the menus and the
 // /research/<slug> routes all read this.
 export const researchAreas: ResearchArea[] = allResearchAreas.filter((a) => !a.offline);
 
@@ -126,27 +159,8 @@ export const researchAreas: ResearchArea[] = allResearchAreas.filter((a) => !a.o
 // numbers (kept deliberately to what's safe to say in public).
 export const eden = {
   slug: "eden",
-  icon: "tabler:seeding",
   eyebrow: "What I'm building",
   title: "Eden",
-  short: "Eden",
-  // The paper, served from public/papers/. The filename is what lands in the
-  // reader's downloads, so it carries the term the paper actually uses. Swap
-  // `href` for the arXiv URL once it exists and the local copy can go.
-  paper: {
-    title:
-      "Verification Belongs in the Lab: Scalable Oversight and Steering for Machine-Generated Science",
-    href: "/papers/alethic-complexity.pdf",
-    // The status line under the title. The venue is a link, so the line is held
-    // as the text either side of it: it renders OUTSIDE the paper's own download
-    // link, because an anchor inside an anchor is invalid.
-    status: {
-      before: "Presented as a poster at the ",
-      venue: "AI for Science workshop, NeurIPS 2026",
-      venueHref: "https://ai4sciencecommunity.github.io/neurips26.html",
-      after: ", Sydney, December 2026.",
-    },
-  },
   // Public artefacts linked from the /eden page header. The layer repository is
   // private; add it here when it opens.
   repo: {
@@ -168,22 +182,17 @@ export const eden = {
     // The grant card, shown once at the foot of the page. Remove this line and
     // the figure disappears; nothing else depends on it.
     card: "/images/cosmos-grant.jpg",
-    // The dark-view twin: the same card with only its near-grey pixels inverted,
-    // so the white ground goes black and the ink goes light while every blue
-    // keeps exactly the light-mode colour. A CSS filter cannot do that, because
-    // invert() darkens the blues along with everything else.
-    cardDark: "/images/cosmos-grant-dark.jpg",
     cardAlt:
       "Cosmos Institute and FIRE grant card: Grounded Verification Benchmark, Arden Tsang, AI x Truth-Seeking grant winner.",
   },
-  // Home-page teaser (the linked island on the home page).
+  // What the home page says about it.
   teaser:
     "Scalable oversight for autonomous science. A model proposes the checks, a small trusted kernel decides, and the audited record that leaves is what steering a laboratory consumes.",
   // The /eden page header lead. Drawn from the paper's introduction.
   lead:
     "Machine-generated science has a verification bottleneck, and autonomous laboratories widen it, because a machine that runs experiments produces results and not only hypotheses. They also change what verification can be. Systems that check machine-generated claims work over the record as published, and a laboratory can do what literature cannot, which is perform the measurement that would settle the question. Eden takes verification of autonomous science to belong in the laboratory. Aletheia is the layer that does it.",
   // Section headings follow the paper. `parts` render as sub-sections: the first
-  // shares the section's island, the rest each get their own.
+  // follows the section's text directly, the rest stand on their own.
   sections: [
     {
       heading: "Alethic complexity",
@@ -316,16 +325,106 @@ export const eden = {
 export interface ContactLink {
   label: string;
   href: string;
-  icon: string;
 }
 
-// Contact + profile links (mirrors the CV). Fill in the real URLs — the "#"
-// placeholders are intentional until you paste them in.
+// Profile links, listed under the e-mail address (mirrors the CV).
 export const contactLinks: ContactLink[] = [
-  { label: "Email", href: `mailto:${site.email}`, icon: "tabler:mail" },
-  { label: "Google Scholar", href: 'https://scholar.google.co.uk/citations?user=yJ3dzdAAAAAJ&hl=en', icon: "tabler:school" },
-  { label: "Inspire HEP", href: 'https://inspirehep.net/authors/3136464', icon: "tabler:atom" },
-  { label: "ORCID", href: 'https://orcid.org/0009-0008-0782-5394', icon: "tabler:id" },
-  { label: "LinkedIn", href: 'https://www.linkedin.com/in/arden-tsang-22224b2a0/', icon: "tabler:brand-linkedin" },
-  { label: "GitHub", href: 'https://github.com/ArdenTSH', icon: "tabler:brand-github" },
+  { label: "Google Scholar", href: "https://scholar.google.co.uk/citations?user=yJ3dzdAAAAAJ&hl=en" },
+  { label: "Inspire HEP", href: "https://inspirehep.net/authors/3136464" },
+  { label: "ORCID", href: "https://orcid.org/0009-0008-0782-5394" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/arden-tsang-22224b2a0/" },
+  { label: "GitHub", href: "https://github.com/ArdenTSH" },
 ];
+
+// ── The drawings: what the label beside each one says. `caption` is the full
+// text, `short` is the one for phones, and "{collision}" stands for the kind of
+// collision on show. `colours` are the ways of colouring the drawing, each with
+// the key that explains it; the page opens in the one named by `opens`. The
+// colours themselves are set in the drawing (src/components/*Field.astro), so a
+// new colour has to be changed in both places.
+export interface Drawing {
+  caption: string;
+  short: string;
+  opens?: string;
+  colours?: { name: string; mode: string; key?: { name: string; colour: string }[] }[];
+  detector?: { hide: string; show: string };
+  next?: string;
+}
+export const drawings: Record<string, Drawing> = {
+  neutrino: {
+    caption:
+      "Sketch of neutrino interactions in liquid argon. The pale copy is the charge collected at the readout plane. Drag to turn it",
+    short: "Neutrinos in liquid argon",
+    opens: "type",
+    colours: [
+      {
+        name: "By particle",
+        mode: "type",
+        key: [
+          { name: "muons and pions", colour: "#1f6a74" },
+          { name: "protons", colour: "#2f4886" },
+          { name: "showers", colour: "#a23a2a" },
+          { name: "knock-on electrons", colour: "#86660f" },
+          { name: "muon-decay electrons", colour: "#b0531a" },
+        ],
+      },
+      {
+        name: "By track or shower",
+        mode: "topology",
+        key: [
+          { name: "tracks", colour: "#2f4886" },
+          { name: "showers", colour: "#a23a2a" },
+        ],
+      },
+      { name: "Off", mode: "plain" },
+    ],
+  },
+  materials: {
+    caption: "A particle swarm looking for the lowest point of an energy landscape",
+    short: "A swarm looking for the lowest point",
+    opens: "off",
+    colours: [
+      {
+        name: "By depth",
+        mode: "depth",
+        key: [
+          { name: "high", colour: "#c6e296" },
+          { name: "low", colour: "#0c1a3c" },
+        ],
+      },
+      { name: "Off", mode: "off" },
+    ],
+  },
+  ai: {
+    caption: "Coarse-graining: detail is averaged away from right to left",
+    short: "Coarse-graining, right to left",
+  },
+  eden: {
+    caption: "CERN for AI. {collision}. Drag to turn",
+    short: "CERN for AI. {collision}",
+    opens: "colourful",
+    colours: [
+      {
+        name: "By momentum",
+        mode: "colourful",
+        key: [
+          { name: "low momentum", colour: "hsl(220, 54%, 32%)" },
+          { name: "high momentum", colour: "hsl(10, 54%, 32%)" },
+        ],
+      },
+      {
+        name: "By particle",
+        mode: "quiet",
+        key: [
+          { name: "leptons", colour: "#a23a2a" },
+          { name: "photons", colour: "#3d7446" },
+          { name: "jets", colour: "hsl(40, 62%, 34%)" },
+          { name: "other hadrons", colour: "hsl(206, 40%, 36%)" },
+        ],
+      },
+      { name: "Off", mode: "muted" },
+    ],
+    detector: { hide: "Hide detector", show: "Show detector" },
+    next: "New collision",
+  },
+};

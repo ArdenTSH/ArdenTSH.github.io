@@ -119,10 +119,6 @@ const marker = (shape: string) =>
 </figure>
 
 <style>
-  .chart {
-    margin: var(--space-4) 0 0;
-    max-width: var(--measure);
-  }
   .chart svg {
     display: block;
     width: 100%;
@@ -148,8 +144,8 @@ const marker = (shape: string) =>
     letter-spacing: var(--tracking-label);
     fill: var(--text-secondary);
   }
-  .tick-label { font-size: 11px; }
-  .axis-title { font-size: 11px; fill: var(--text-faint); }
+  .tick-label { font-size: 13px; }
+  .axis-title { font-size: 13px; fill: var(--text-faint); }
   .series-label { font-size: 12px; }
   .series-label--tpu { fill: var(--accent); }
 
@@ -168,7 +164,11 @@ const marker = (shape: string) =>
 
   .chart-caption {
     margin-top: var(--space-3);
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
+  }
+
+  /* On a phone the chart shrinks, so its lettering grows. */
+  @media (max-width: 600px) {
+    .axis-title, .series-label { font-size: 18px; }
+    .tick-label { font-size: 17px; }
   }
 </style>

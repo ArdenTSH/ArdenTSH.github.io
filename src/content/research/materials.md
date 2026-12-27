@@ -2,11 +2,11 @@
   Computational molecular & materials write-up. Edit this file to change
   /research/materials. Title + one-line blurb live in src/config/site.ts.
 
-  ISLAND SKELETON: the page is split into islands by heading level (see
-  src/pages/research/[slug].astro):
-    • text up here, before the first heading  → the INTRO island (page opener)
-    • "## ..."   → a SECTION-LEAD island: a project title + ~2 lines on it
-    • "### ..."  → a PART island: one piece of that project
+  HOW IT IS SPLIT, by heading level (see src/pages/research/[slug].astro):
+    • text up here, before the first heading  → the opening
+    • "## ..."   → a section: a project title + ~2 lines on it
+    • "### ..."  → a part: one piece of that project
+  The paper at the top of the page is `papers.carbon` in src/config/site.ts.
   A paragraph reading exactly [[viewer:c20]] becomes the interactive C₂₀ figure
   (ClusterViewer, fed by public/structures/C20_fullerene.xyz).
 

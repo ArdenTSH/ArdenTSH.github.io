@@ -14,10 +14,13 @@ export default defineConfig({
   // delete the '/research/gravity' line and point '/research/cosmology' back at
   // '/research/gravity'.
   // /cv is retired as a page, but the formatted PDF is still the CV, so the old
-  // URL serves that instead of 404ing.
+  // URL serves that instead of 404ing. The unfinished writing page and the old
+  // intro are gone; their URLs go home.
   redirects: {
     '/research/gravity': '/',
     '/research/cosmology': '/',
     '/cv': '/cv/Arden_Tsang_CV.pdf',
+    '/writing': '/',
+    '/intro': '/',
   },
 });

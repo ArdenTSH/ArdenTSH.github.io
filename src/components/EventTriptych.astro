@@ -43,11 +43,6 @@ const EVENTS = [
 </figure>
 
 <style>
-  .events {
-    margin: var(--space-4) 0 0;
-    max-width: var(--measure);
-  }
-
   .events-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -61,7 +56,6 @@ const EVENTS = [
     min-width: 0;
   }
 
-  /* The panel edge is the theme's hairline, so the figure follows the toggle. */
   .event-frame {
     border: var(--hairline) solid var(--border);
     border-radius: var(--radius-sm);
@@ -73,12 +67,6 @@ const EVENTS = [
     display: block;
     width: 100%;
     height: auto;
-  }
-
-  /* Dark theme: the ink is near-black navy on a transparent ground, so lift it
-     rather than inverting (inversion would throw the charge scale's hues). */
-  :global(:root[data-theme="dark"]) .event img {
-    filter: brightness(4.2) saturate(0.9);
   }
 
   .event-tag {
@@ -95,8 +83,6 @@ const EVENTS = [
 
   .events-caption {
     margin-top: var(--space-3);
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
   }
 
   /* Narrow: stack, so each event stays large enough to read. */

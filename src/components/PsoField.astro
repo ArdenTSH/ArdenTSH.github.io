@@ -7,21 +7,26 @@
 // the swarm explores first, then the social pull ramps in and it converges onto
 // the lowest point it has actually found. Wells alternate bottom/top; the whole
 // landscape is tilted slightly downhill to the LEFT (right edge highest), so the
-// swarms head downhill as they cross. Crosses + velocity arrows. A bottom-right
-// control (PsoControls) toggles a depth colour map (light-green shallow → dark-blue
-// deep), OFF by default. Theme-adaptive; paused offscreen; reduced-motion renders a
-// single settled frame.
+// swarms head downhill as they cross. Crosses + velocity arrows. The label beside it
+// (DrawingLabel) toggles a depth colour map (light-green shallow → dark-blue deep), OFF
+// by default. Paused offscreen; reduced-motion renders a single settled frame.
 ---
 
 <canvas class="pso-field" aria-hidden="true"></canvas>
 
 <style>
+  /* Only as wide as the open space, plus the strip that is copied to the left edge. */
   .pso-field {
     position: absolute;
-    inset: 0;
-    width: 100%;
+    top: 0;
+    left: calc(var(--right) + 1px - var(--left));
+    width: calc(100vw - var(--right) - 1px + var(--left));
+    max-width: none;
     height: 100%;
-    display: block;
+  }
+  /* Small screens show more of the landscape, at a smaller scale. */
+  @media (max-width: 1040px) {
+    .pso-field { left: 0; width: 240%; height: 240%; transform: scale(0.41667); transform-origin: 0 0; }
   }
 </style>
 
@@ -31,7 +36,7 @@
   if (canvas && ctx) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    let ink = "#2b2b31", accent = "#7a5224", paper = "#efe5cf";
+    let ink = "#2b2b31", accent = "#7a5224", paper = "#c2b9a5";
     const readColours = () => {
       const cs = getComputedStyle(document.documentElement);
       ink = (cs.getPropertyValue("--text-primary") || ink).trim();
@@ -39,12 +44,8 @@
       paper = (cs.getPropertyValue("--bg") || paper).trim();
     };
     readColours();
-    const themeObserver = new MutationObserver(readColours);
-    themeObserver.observe(document.documentElement, {
-      attributes: true, attributeFilter: ["data-theme"],
-    });
 
-    // depth colour map — OFF by default (the page stays ink-on-paper). PsoControls flips this through
+    // depth colour map — OFF by default (the page stays ink-on-paper). The label flips this through
     // window.psoSetColour; we also read the saved choice up front so the first paint already matches.
     let colourOn = false;
     try { colourOn = localStorage.getItem("pso-colour") === "on"; } catch (e) {}
@@ -277,7 +278,7 @@
     };
 
     // ---- contour lines via marching squares ---------------------------------
-    const GX = 108, GY = 72, LEVELS = 30;
+    const GX = 128, GY = 125, LEVELS = 30;   // fine enough that the contours show no corners
     const grid = new Float32Array((GX + 1) * (GY + 1));
     const lerp = (la: number, lb: number, L: number) => (L - la) / (lb - la || 1e-6);
 
@@ -403,8 +404,11 @@
             }
           }
         }
-        ctx.globalAlpha = colourOn ? 0.16 + 0.05 * (l / LEVELS) : 0.14 + 0.04 * (l / LEVELS);
+        const heavy = l % 5 === 0;                      // every fifth line is heavier, as on a survey map
+        ctx.lineWidth = heavy ? 1.5 : 0.9;
+        ctx.globalAlpha = colourOn ? 0.16 + 0.05 * (l / LEVELS) : heavy ? 0.62 : 0.34;
         ctx.stroke();
+        ctx.lineWidth = 1;
       }
       ctx.globalAlpha = 1;
     };
@@ -474,7 +478,7 @@
       io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; });
       io.observe(canvas);
     }
-    // PsoControls toggles the depth colour map through this hook. Under reduced motion there's no
+    // The label toggles the depth colour map through this hook. Under reduced motion there's no
     // animation loop, so redraw the single static frame immediately when it flips.
     (window as any).psoSetColour = (on: boolean) => {
       colourOn = !!on;
@@ -485,7 +489,6 @@
     const cleanup = () => {
       cancelAnimationFrame(raf);
       io?.disconnect();
-      themeObserver.disconnect();
       window.removeEventListener("resize", resize);
       delete (window as any).psoSetColour;
       document.removeEventListener("astro:before-swap", cleanup);

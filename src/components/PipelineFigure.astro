@@ -28,7 +28,7 @@
     </div>
 
     <div class="arrow arrow--labelled" aria-hidden="true">
-      <span class="arrow-label">g_best</span>
+      <span class="arrow-label"><i>g</i><sub>best</sub></span>
       <svg class="arrow-glyph" viewBox="0 0 40 12"><line x1="0" y1="6" x2="31" y2="6"></line><path d="M31 2 L39 6 L31 10 Z"></path></svg>
     </div>
 
@@ -54,11 +54,6 @@
 </figure>
 
 <style>
-  .pipeline {
-    margin: var(--space-4) 0 0;
-    max-width: var(--measure);
-  }
-
   .pipeline-flow {
     display: flex;
     flex-direction: column;
@@ -125,12 +120,13 @@
     font-size: var(--text-xs);
     letter-spacing: var(--tracking-label);
     color: var(--text-secondary);
+    white-space: nowrap;
   }
+  .arrow-label sub { font-size: 0.8em; }
+  .arrow--labelled { gap: 10px; }
 
   .pipeline-caption {
     margin-top: var(--space-3);
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
   }
 
   /* ── Wide: lay the stages out left to right ────────────────────────────── */
@@ -165,7 +161,6 @@
       bottom: calc(50% + 7px);
       left: 50%;
       transform: translateX(-50%);
-      white-space: nowrap;
     }
   }
 </style>

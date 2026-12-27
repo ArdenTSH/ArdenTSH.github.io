@@ -1,59 +1,37 @@
 ---
-// Eden — the venture page. Standalone (NOT a research direction); all copy lives
-// in `eden` in src/config/site.ts. Background: streamlines of a Burgers vortex,
-// a collision event (ColliderField), moved here from the retired CV page. Opaque
-// islands keep the copy legible over it, and the page still works with the
-// background removed. GenesisField, the cosmic web that used to sit here, is
-// kept in the repo so it is a one-line swap back.
+// Eden: a page of its own, not a research direction. All of its text is in `eden` in
+// src/config/site.ts. The drawing is a collision event, because Eden is meant to be a CERN
+// for AI.
 import PageShell from "../layouts/PageShell.astro";
-import Island from "../components/Island.astro";
 import ColliderField from "../components/ColliderField.astro";
-import { Icon } from "astro-icon/components";
+import PaperSheet from "../components/PaperSheet.astro";
 import { eden } from "../config/site";
+
+// A section carries its first part; every later part follows as a section of its own.
+type Part = { heading: string; body: string[] };
+const sections = eden.sections.map((s) => {
+  const [first, ...rest]: Part[] = "parts" in s ? (s.parts as Part[]) : [];
+  return { ...s, first, rest };
+});
 ---
 
 <PageShell
   title={eden.title}
-  active="eden"
+  page="eden"
   description="Eden: scalable oversight for autonomous science. A model proposes the checks, a small trusted kernel decides."
   ogImage="/images/cosmos-grant.jpg"
 >
-  <ColliderField slot="background" />
-  <Island as="header">
+  <ColliderField slot="drawing" />
+
+  <header id="text" tabindex="-1">
     <p class="eyebrow">{eden.eyebrow}</p>
     <h1>{eden.title}</h1>
-    <p class="lead">{eden.lead}</p>
-    {
-      eden.paper && (
-        <p class="eden-actions">
-          <a class="eden-action" href={eden.paper.href} download>
-            <Icon name="tabler:file-text" aria-hidden="true" />
-            <span>{eden.paper.title}</span>
-          </a>
-          {/* The status sits OUTSIDE the download link: it carries a link of its
-              own to the venue, and an anchor cannot nest inside another. */}
-          <span class="eden-note">
-            {eden.paper.status.before}<a
-              href={eden.paper.status.venueHref}
-              target="_blank"
-              rel="noopener"
-            >{eden.paper.status.venue}</a>{eden.paper.status.after}
-          </span>
-        </p>
-      )
-    }
-    {
-      eden.repo && (
-        <p class="eden-actions eden-actions--tight">
-          <a class="eden-action" href={eden.repo.href} target="_blank" rel="noopener">
-            <Icon name="tabler:brand-github" aria-hidden="true" /> {eden.repo.label}
-          </a>
-        </p>
-      )
-    }
+    <p>{eden.lead}</p>
+    <PaperSheet paper="eden" />
+    {eden.repo && <p><a href={eden.repo.href} target="_blank" rel="noopener">{eden.repo.label}</a></p>}
     {
       eden.funding && (
-        <p class="eden-funding">
+        <p>
           <a href={eden.funding.announcement} target="_blank" rel="noopener">Funded</a> by the{" "}
           <a href={eden.funding.cosmos} target="_blank" rel="noopener">Cosmos Institute</a> and{" "}
           <a href={eden.funding.fire} target="_blank" rel="noopener">FIRE</a>, {eden.funding.programme}.
@@ -61,137 +39,43 @@ import { eden } from "../config/site";
         </p>
       )
     }
-  </Island>
+  </header>
 
   {
-    eden.sections.map((s) => {
-      // Same island convention as the research pages: a section heading shares
-      // its card with the FIRST sub-section under it; later sub-sections each
-      // get their own island.
-      const parts = (s as any).parts ?? [];
-      const [first, ...rest] = parts;
-      return (
-        <>
-          <Island as="section" class="eden-section">
-            <h2>{s.heading}</h2>
-            {s.body.map((p: string) => (
-              <p class="text-secondary">{p}</p>
-            ))}
-            {first && (
-              <>
-                <h3>{first.heading}</h3>
-                {first.body.map((p: string) => (
-                  <p class="text-secondary">{p}</p>
-                ))}
-              </>
-            )}
-          </Island>
-          {rest.map((part: { heading: string; body: string[] }) => (
-            <Island as="section" class="eden-section eden-part">
-              <h3>{part.heading}</h3>
-              {part.body.map((p: string) => (
-                <p class="text-secondary">{p}</p>
-              ))}
-            </Island>
-          ))}
-        </>
-      );
-    })
+    sections.map((s) => (
+      <>
+        <section>
+          <h2>{s.heading}</h2>
+          {s.body.map((p) => <p>{p}</p>)}
+          {s.first && <h3>{s.first.heading}</h3>}
+          {s.first?.body.map((p) => <p>{p}</p>)}
+        </section>
+        {s.rest.map((part) => (
+          <section>
+            <h3>{part.heading}</h3>
+            {part.body.map((p) => <p>{p}</p>)}
+          </section>
+        ))}
+      </>
+    ))
   }
 
   {
     eden.funding?.card && (
-      <Island as="section" class="eden-card">
-        <a
-          href={eden.funding.announcement}
-          target="_blank"
-          rel="noopener"
-          aria-label={eden.funding.cardAlt}
-        >
-          {/* A background box rather than an <img>: the two themes need two
-              different files, and a browser fetches only the one whose rule
-              applies, where two <img> tags would download both. */}
-          <span
-            class="eden-card-img"
-            style={`--card-light:url(${eden.funding.card});--card-dark:url(${eden.funding.cardDark})`}
-          />
+      <section>
+        <a class="grant" href={eden.funding.announcement} target="_blank" rel="noopener">
+          <img src={eden.funding.card} alt={eden.funding.cardAlt} width="1400" height="788" loading="lazy" decoding="async" />
         </a>
-      </Island>
+      </section>
     )
   }
 </PageShell>
 
 <style>
-  .eden-actions {
-    margin-top: var(--space-4);
-  }
-  .eden-action {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  /* The paper sits above the repository line, so the pair reads as one block. */
-  .eden-actions--tight {
-    margin-top: var(--space-2);
-  }
-  .eden-action {
-    align-items: baseline;
-  }
-  /* The status rides under the title rather than beside it, so the title stays
-     one unbroken link target and the venue link inside the status stays its own. */
-  .eden-note {
-    display: block;
-    margin-top: 2px;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: var(--tracking-label);
-    line-height: var(--leading-snug);
-    color: var(--text-muted);
-  }
-  .eden-action :global(svg) {
-    width: 16px;
-    height: 16px;
-  }
-  /* Provenance line: quieter than the repository link above it. */
-  .eden-funding {
-    margin-top: var(--space-2);
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-  }
-  .eden-section h2 {
-    /* A new chapter, one step up — matches the CV's section titles. */
-    font-size: var(--text-xl);
-    font-weight: var(--weight-medium);
-  }
-  .eden-section :global(p) {
-    margin-top: var(--space-3);
-    max-width: var(--measure);
-  }
-  /* Sub-section heading: the section's first part shares its card, so the h3
-     needs air above it; a part that owns its island starts flush. */
-  .eden-section h3 {
-    margin-top: var(--space-6);
-    font-size: var(--text-md);
-    font-weight: var(--weight-medium);
-  }
-  .eden-part h3 {
-    margin-top: 0;
-  }
-
-  /* The grant card: a plain figure at the foot, no frame and no caption, so it
-     reads as an artefact rather than a badge. */
-  .eden-card-img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1400 / 788;
-    background: var(--card-light) center / cover no-repeat;
-    border-radius: var(--radius-sm);
-  }
-  /* The dark view gets its own file instead of a filter. invert() would turn the
-     white ground black correctly, but it darkens the blues with it: the pale
-     blue of the photo panel landed on a near-black navy. The twin inverts only
-     the near-grey pixels, so every blue keeps its light-mode value. */
-  :global(:root[data-theme="dark"]) .eden-card-img {
-    background-image: var(--card-dark);
+  /* The grant card is printed on the paper: its white takes the colour of the page. Eleven squares high. */
+  .grant { display: block; }
+  .grant img { width: 100%; height: calc(11 * var(--sq)); object-fit: cover; mix-blend-mode: multiply; }
+  @media (max-width: 1040px) {
+    .grant img { height: auto; }
   }
 </style>

@@ -9,21 +9,30 @@
 // the anode, where its x–y projection accumulates as the pixelated wire-readout
 // image — the "charge shadow" stuck to that face. Three CNN classes cycle (νμ CC
 // long muon, νe CC electron shower, NC no lepton), plus cosmic-ray tracks and a
-// little readout noise. Theme colours from tokens. Paused offscreen; reduced-motion
-// shows one fully-developed event at a fixed ¾ angle, no motion.
+// little readout noise. Always opens in colour; the label beside it (DrawingLabel)
+// switches that through window.nuSetColourMode. Paused offscreen; reduced-motion shows
+// one fully-developed event at a fixed ¾ angle, no motion. The colours are explained in
+// the key of the label, so a colour changed here has to be changed in src/config/site.ts too.
 ---
 
 <canvas class="nu-field" aria-hidden="true"></canvas>
 
 <style>
+  /* Wider than the window, so that the detector sits in the open space beside the
+     paper; what would lie under the paper is not drawn. */
   .nu-field {
     position: absolute;
-    inset: 0;
-    width: 100%;
+    top: 0;
+    left: 0;
+    width: calc(100vw + var(--right));
+    max-width: none;
     height: 100%;
-    display: block;
-    touch-action: none;
+    clip-path: inset(0 0 0 calc(var(--right) + 1px));
+    touch-action: pan-y;   /* a swipe that starts on the drawing still scrolls the page */
     cursor: grab;
+  }
+  @media (max-width: 1040px) {
+    .nu-field { width: 100%; clip-path: none; }
   }
   .nu-field:active { cursor: grabbing; }
 </style>
@@ -35,7 +44,7 @@
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const TAU = Math.PI * 2;
 
-    // ---- theme-adaptive colours (read tokens; update on theme flip) --------
+    // ---- colours, from the names in global.css -----------------------------
     let ink = "#2b2b31", accent = "#7a5224", dark = true, faint = 1, shadowK = 0.55, shadowMax = 1;
     const readColours = () => {
       const cs = getComputedStyle(document.documentElement);
@@ -53,20 +62,16 @@
       shadowMax = dark ? 1 : 0.4;
     };
     readColours();
-    new MutationObserver(readColours).observe(document.documentElement, {
-      attributes: true, attributeFilter: ["data-theme"],
-    });
 
     // ---- colour-coding modes (plain / type / topology) ---------------------
     // every segment carries a physics type id; "type" colours by particle class,
     // "topology" splits shower vs track, "plain" is the theme-aware intensity look.
     const MIP = 0, HIP = 1, SHOWER = 2, DELTA = 3, MICHEL = 4;
-    const TYPE_COL = ["#22d3ee", "#3b82f6", "#e5484d", "#eab308", "#f97316"]; // MIP cyan · HIP blue · shower red · delta yellow · Michel orange
+    const TYPE_COL = ["#1f6a74", "#2f4886", "#a23a2a", "#86660f", "#b0531a"]; // MIP teal · HIP blue · shower red · delta ochre · Michel orange
     let colourMode = "type";   // colour-by-particle is the default
-    try { const v = localStorage.getItem("nu-colour"); if (v === "plain" || v === "type" || v === "topology") colourMode = v; } catch (e) {}
     const segColour = (m: number, dense: boolean) => {
       if (colourMode === "type") return TYPE_COL[m] || TYPE_COL[0];
-      if (colourMode === "topology") return m === SHOWER ? "#e5484d" : "#3b82f6";   // shower red, track blue
+      if (colourMode === "topology") return m === SHOWER ? "#a23a2a" : "#2f4886";   // shower red, track blue
       return dense ? accent : ink;                                                   // plain: theme-aware intensity
     };
 
@@ -393,7 +398,7 @@
     canvas.addEventListener("pointerup", endDrag);
     canvas.addEventListener("pointercancel", endDrag);
 
-    // colour-coding mode, driven by NeutrinoControls (plain / type / topology)
+    // colour-coding mode, driven by the label (plain / type / topology)
     (window as any).nuSetColourMode = (m: string) => { if (m === "plain" || m === "type" || m === "topology") { colourMode = m; draw(); } };
 
     // ---- lifecycle ---------------------------------------------------------

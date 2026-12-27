@@ -1,0 +1,50 @@
+---
+// <BlackHoles>: the drawing on the home page, two black holes in front of graph paper that
+// bends around them. The drawing itself lives in src/scripts/black-holes/.
+//
+// STILL is a picture of the same drawing. It is shown without JavaScript, without WebGL 2, when
+// the graphics chip gives up, and on machines that are too slow.
+const ALT = "Two large black holes orbiting each other, drawn in ink, in front of graph paper that bends around them";
+const STILL = "/images/two-black-holes.jpg";
+---
+
+<canvas class="black-holes" role="img" aria-label={ALT} data-still={STILL}></canvas>
+<noscript><img class="black-holes-still" src={STILL} alt={ALT} /></noscript>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>("canvas.black-holes");
+  if (canvas) {
+    const still = () => {
+      const picture = new Image();
+      picture.className = "black-holes-still";
+      picture.alt = canvas.getAttribute("aria-label") ?? "";
+      picture.src = canvas.dataset.still ?? "";
+      canvas.replaceWith(picture);
+    };
+    import("../scripts/black-holes").then(({ drawBlackHoles }) => drawBlackHoles(canvas, still)).catch(still);
+  }
+</script>
+
+<style is:global>
+  .black-holes {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;   /* a swipe that starts on the drawing still scrolls the page */
+    cursor: grab;
+  }
+  .black-holes:active { cursor: grabbing; }
+  .black-holes-still {
+    position: absolute;
+    top: 0;
+    left: calc(var(--right) + 1px);
+    width: calc(100% - var(--right) - 1px);
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 1040px) {
+    .black-holes-still { left: 0; width: 100%; }
+  }
+</style>

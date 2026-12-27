@@ -1,0 +1,91 @@
+---
+// <TopWords>: the words along the top of every page. "Research" opens a small window with the
+// research pages; it is a plain <details>, so it also works without JavaScript.
+import { researchAreas, site } from "../config/site";
+
+interface Props {
+  page: string;
+}
+const { page } = Astro.props;
+const here = (name: string) => (page === name ? "page" : undefined);
+const inResearch = researchAreas.some((a) => a.slug === page);
+---
+
+<nav class="words" aria-label="Pages">
+  <a href="/" aria-current={here("home")}>Home</a>
+  <details class="menu">
+    <summary class:list={{ here: inResearch }}>Research</summary>
+    <div class="drop">
+      {researchAreas.map((a) => <a href={`/research/${a.slug}/`} aria-current={here(a.slug)}>{a.label}</a>)}
+    </div>
+  </details>
+  <a href="/eden/" aria-current={here("eden")}>Eden</a>
+  <a href={site.cv}>CV</a>
+  <a href="/#contact">Contact</a>
+</nav>
+
+<style>
+  .words {
+    position: sticky;
+    z-index: 6;
+    top: calc(-0.5 * var(--sq));
+    display: flex;
+    gap: var(--sq);
+    margin-inline: calc(-1 * var(--side));
+    padding: var(--sq) var(--side) 13px;
+    background: var(--paper);
+    border-bottom: 1px solid rgba(43, 43, 49, 0.28);
+  }
+  .words a { text-decoration: none; }
+  .words a:hover,
+  .words [aria-current],
+  .menu summary:hover,
+  .menu[open] summary,
+  .menu summary.here {
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
+  }
+
+  .menu { position: relative; }
+  .menu summary { list-style: none; cursor: pointer; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .drop {
+    position: absolute;
+    z-index: 8;
+    top: calc(100% + 13px);
+    left: -18px;
+    padding: 9px 0;
+    background: var(--paper);
+    box-shadow: 0 0 0 1px rgba(43, 43, 49, 0.4), 0 10px 24px -8px rgba(43, 43, 49, 0.35);
+  }
+  .words .drop a { display: block; padding: 4px 18px; white-space: nowrap; text-decoration: none; }
+  .drop a:hover,
+  .drop a:focus-visible { background: var(--ink); color: var(--paper); outline: none; }
+  .drop a[aria-current] { font-weight: 500; }
+
+  @media (max-width: 1040px) {
+    .words { gap: 20px; }
+    .menu { position: static; }
+    .drop { top: 100%; left: calc(var(--side) - 18px); }
+  }
+  @media (max-width: 480px) {
+    .words { justify-content: space-between; gap: 6px; font-size: clamp(15px, 4.4vw, 17px); }
+    .drop { left: 8px; right: 8px; }
+    .words .drop a { padding-block: 7px; line-height: 24px; white-space: normal; }
+  }
+</style>
+
+<script>
+  // The window closes when you click elsewhere, press Escape or tab out of it.
+  const menu = document.querySelector<HTMLDetailsElement>(".menu");
+  if (menu) {
+    const outside = (target: EventTarget | null) => menu.open && target instanceof Node && !menu.contains(target);
+    addEventListener("pointerdown", (e) => { if (outside(e.target)) menu.open = false; });
+    menu.addEventListener("focusout", (e) => { if (outside(e.relatedTarget)) menu.open = false; });
+    addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !menu.open) return;
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    });
+  }
+</script>

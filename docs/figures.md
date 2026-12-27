@@ -1,9 +1,12 @@
 # Figures on this site — how they are made
 
+> Since December 2026 the site has one look, ink on notebook paper. The dark variant of each image
+> (rule 5, section 5.2 and the `data-theme` rules) is no longer needed; everything else still holds.
+
 How a scientific figure gets from a paper render onto a page here, written after
 doing it three times (the LArTPC event triptych, the energy/latency chart, the
 GNN edge classifier panels). Follow this and a new figure will match the ones
-already on the site. Companion to `docs/intro.md`; the site brief is `CLAUDE.md`.
+already on the site. The site brief is `CLAUDE.md`.
 
 The short version: **the image carries only ink, the page carries all the type.**
 Everything else below follows from that one rule.

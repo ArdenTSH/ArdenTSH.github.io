@@ -1,975 +1,294 @@
 /* ==========================================================================
-   global.css — Observatory / instrument design system (Phase 0.1 foundation)
-   --------------------------------------------------------------------------
-   Arden Tsang — academic site. Design angle: a precise scientific instrument.
-   Near-black field, hairline borders, a single cool accent used like an
-   indicator light, optional mono for data/labels. Calm, exact, engineered.
+   global.css: the notebook.
 
-   What lives here (foundation only — no animations, no page backgrounds):
-     1. Design tokens (:root) — dark default + light override
-     2. A small modern CSS reset
-     3. Base element styles (body, headings, links, p, etc.)
-     4. The .island card utility (legible over vivid full-bleed backgrounds)
-     5. A few base utilities the bottom dock + page shell will reuse
+   Every page is one full-height band of squared paper with a drawing beside it.
+   Everything on the paper sits on one grid: a square is 28px and a line of text
+   is one square high, so running text always lies on the ruled lines.
 
-   Theming model: dark is the default. Light mode applies two ways —
-   automatically via prefers-color-scheme (only when no theme is pinned), and
-   explicitly via [data-theme="light"] / [data-theme="dark"] on <html>; an
-   explicit data-theme always wins. Every colour is a custom property; nothing
-   mode-breaking is hardcoded on an element.
+     1. The grid, colours and type
+     2. Reset
+     3. The desk, the drawing and the band of paper
+     4. Text on the paper
+     5. Figures, tables and code
+     6. Small screens
+
+   What belongs to one component (the words along the top, the printed papers,
+   the label of a drawing) is styled in that component.
    ========================================================================== */
 
 /* ==========================================================================
-   1. DESIGN TOKENS
+   1. THE GRID, COLOURS AND TYPE
    ========================================================================== */
 
 :root {
-  /* ---- Colour: DARK (default) -------------------------------------------
-     An observatory at night. The field is near-black with the faintest cool
-     cast; surfaces step up in luminance; borders are hairlines. The accent is
-     a single cool blue used sparingly, like an indicator LED. Contrast ratios
-     are noted against the surface a token sits on (WCAG AA target 4.5:1 for
-     body text, 3:1 for large text / UI). */
+  /* The grid. The paper starts two squares from the left and is 24 wide. */
+  --sq: 28px;
+  --drop: 21px;                    /* from the top of the page to the first ruled line */
+  --left: calc(2 * var(--sq));     /* left edge of the paper */
+  --right: calc(26 * var(--sq));   /* right edge of the paper */
+  --side: calc(2 * var(--sq));     /* from the edge of the paper to the text */
 
-  /* Backdrop + island surfaces */
-  --bg:             #07090d;  /* page field, behind everything (backgrounds cover it) */
-  --surface:        #0e1219;  /* island body — primary opaque card surface */
-  --surface-alt:    #161b24;  /* nested panels, dock, hover wells, code blocks */
-  --surface-raised: #1d242f;  /* highest step — active dock item, popovers */
+  /* Paper and ink. */
+  --paper: #f2e9d4;
+  --desk: #c2b9a5;                 /* what the paper lies on, and what the drawings are drawn on */
+  --sheet: #fcfaf4;                /* the printed papers */
+  --ink: #2b2b31;
+  --soft: #45454d;                 /* second voice: captions, the line above a title */
+  --link: #702c19;                 /* red-brown pencil */
+  --rule: rgba(60, 60, 70, 0.085); /* the squares */
+  --hairline-paper: rgba(95, 72, 40, 0.16);
 
-  /* Borders / hairlines (the "machined edge") */
-  --border:         #232b37;  /* default hairline between surfaces */
-  --border-strong:  #303a49;  /* emphasised divider, top-edge highlight */
-  --border-faint:   #161b23;  /* whisper divider inside an island */
+  /* Type: one body face, one hand for names and titles, one printed face for the papers. */
+  --font-text: "Fraunces Variable", Charter, "Source Serif 4", Georgia, serif;
+  --font-hand: "Rock Salt", "Fraunces Variable", Charter, Georgia, serif;
+  --font-print: "Times New Roman", Times, serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "Cascadia Mono", "Roboto Mono", Consolas, monospace;
 
-  /* Text — measured on --surface (#0e1219) */
-  --text-primary:   #e9edf3;  /* ~15:1  — headings, body */
-  --text-secondary: #aab4c2;  /* ~7.8:1 — supporting copy, captions */
-  --text-muted:     #7c8696;  /* ~4.6:1 — labels, metadata (clears AA body) */
-  --text-faint:     #565f6d;  /* ~2.8:1 — decorative only, NEVER essential text */
-
-  /* Accent — the single cool indicator. Blue family (~#378ADD home).
-     TWO accent roles, deliberately split to close a real AA hazard:
-       • --accent      : LINKS + indicators. Used as *text/icon colour* on a
-                         dark surface — passes AA there (~6.6:1).
-       • --accent-fill : solid accent BACKGROUNDS that carry WHITE labels.
-                         A mid-blue like --accent at ~3.6:1 fails white-on-blue
-                         small text, so fills use this darker blue instead.
-     CONTRAST MODEL (both modes obey it): a solid --accent-fill always carries
-     WHITE text/icons via --accent-contrast. Measured here: white on
-     --accent-fill #2f73c4 = 4.81:1 (AA pass, small text). */
-  --accent:         #4d9be6;  /* link / indicator — ~6.6:1 on --surface (AA) */
-  --accent-fill:    #2f73c4;  /* solid accent BG for white labels (white-on-fill 4.81:1, AA) */
-  --accent-strong:  #6cb0ef;  /* hover / brighter LED */
-  --accent-quiet:   #4d9be6;  /* pressed state = --accent; 6.39:1 on --surface (AA). A press need not dim below rest. */
-  --accent-soft:    rgba(77, 155, 230, 0.14); /* faint wash: hover wells, tint */
-  --accent-line:    rgba(77, 155, 230, 0.40); /* accent-tinted hairline */
-  --accent-contrast:#ffffff;  /* white-on-fill: text/icon ON a solid accent fill (4.81:1 on --accent-fill, AA) */
-
-  /* Functional accents — desaturated so they never read as "rainbow".
-     Status only (passing test, warning, error), never decoration. */
-  --positive:       #3fa888;  /* teal-green, sibling to the brand teal */
-  --warning:        #c79a52;  /* muted amber */
-  --danger:         #d4756b;  /* muted clay-red */
-
-  /* Selection + focus */
-  --selection-bg:   var(--accent-soft);
-  --selection-fg:   var(--text-primary);
-  --focus-ring:     var(--accent);
-
-  /* ---- Typography ------------------------------------------------------- */
-  /* System-font stacks: zero network cost, native rendering, instantly
-     serious. Sans for everything; mono for data, labels, coordinates. */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-               "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", "Menlo",
-               "Cascadia Mono", "Roboto Mono", "Consolas", monospace;
-
-  /* Self-hosted webfonts (notebook type system) — loaded in Layout.astro via
-     @fontsource. Fraunces is the main reading + heading serif (the voice for
-     "everything that isn't a title"). Rock Salt is the rough graphite TITLE
-     face, used in notebook mode only (with the #nb-graphite grain filter). Mali
-     is a pencil HAND, self-hosted so it stays a one-line swap: to make titles
-     Mali instead of Rock Salt, set --font-title to var(--font-hand). All keep
-     font-synthesis:none (set on body) so no weight/slant is ever faked. */
-  --font-serif: "Fraunces Variable", "Charter", "Source Serif 4", "Georgia", serif;
-  --font-title: "Rock Salt", "Ma Shan Zheng", "Fraunces Variable", "Charter", serif;
-  --font-hand:  "Mali", "Segoe Script", "Bradley Hand", cursive;
-
-  /* The scholarly serif voice (.display / .heading-serif) is now Fraunces. */
-  --font-display: var(--font-serif);
-
-  /* EXACTLY TWO weights — regular + medium. Never heavier. */
-  --weight-regular: 400;
-  --weight-medium:  500;
-
-  /* Modular type scale — ratio ~1.22, tightened so it reads engineered, not
-     playful. rem-based for accessibility/zoom. */
-  --text-xs:   0.7813rem;  /* 12.5px — mono labels, footnotes, dock captions */
-  --text-sm:   0.875rem;   /* 14px   — captions, metadata, fine print */
-  --text-base: 1rem;       /* 16px   — body */
-  --text-md:   1.125rem;   /* 18px   — lead paragraph, island intro */
-  --text-lg:   1.3125rem;  /* 21px   — h3 / card titles */
-  --text-xl:   1.625rem;   /* 26px   — h3 in the dark view */
-  --text-chapter: 1.8125rem; /* 29px — h2: a new chapter (CV / Eden / research
-                                sections). Sits between xl and 2xl so a chapter
-                                announces itself without crowding the page h1. */
-  --text-2xl:  2.0625rem;  /* 33px   — h1 (interior pages) */
-  --text-3xl:  2.625rem;   /* 42px   — display / home hero name */
-
-  /* Line heights + tracking */
-  --leading-tight: 1.18;   /* display + headings */
-  --leading-snug:  1.35;   /* card titles, short blocks */
-  --leading-body:  1.6;    /* paragraph copy */
-  --tracking-tight:  -0.011em; /* large headings: pull letters together */
-  --tracking-normal: 0;
-  --tracking-label:  0.02em;   /* mono labels (sentence case, NOT caps) */
-
-  /* ---- Spacing — 4px base grid ----------------------------------------- */
-  --space-0: 0;
-  --space-1: 0.25rem;  /*  4 */
-  --space-2: 0.5rem;   /*  8 */
-  --space-3: 0.75rem;  /* 12 */
-  --space-4: 1rem;     /* 16 */
-  --space-5: 1.5rem;   /* 24 */
-  --space-6: 2rem;     /* 32 */
-  --space-7: 3rem;     /* 48 */
-  --space-8: 4rem;     /* 64 */
-  --space-9: 6rem;     /* 96 */
-
-  /* Layout */
-  --measure:     68ch;     /* ideal reading width for prose */
-  --content-max: 72rem;    /* max width of the centred content column */
-  --island-pad:  var(--space-6); /* default interior padding of an island */
-
-  /* ---- Radii — small + crisp (an instrument, not a pill) --------------- */
-  --radius-xs:    3px;
-  --radius-sm:    5px;
-  --radius-md:    8px;    /* island default */
-  --radius-lg:    12px;   /* large island */
-  --radius-pill:  999px;
-  --radius-dock:  16px;   /* the dock: softened rectangle rather than a full pill */
-  --radius-round: 50%;
-
-  /* ---- Borders --------------------------------------------------------- */
-  --hairline: 1px;     /* the machined edge — keep it 1px, never fat */
-
-  /* ---- Elevation / shadow ---------------------------------------------
-     Restrained. Shadows separate an island from a busy background, not for
-     drama. Layered: a tight contact shadow + a soft ambient one. Tuned for
-     DARK; light mode overrides below. */
-  --shadow-island:
-      0 1px 2px rgba(0, 0, 0, 0.40),
-      0 8px 24px rgba(0, 0, 0, 0.45);
-  --shadow-raised:
-      0 2px 6px rgba(0, 0, 0, 0.45),
-      0 16px 48px rgba(0, 0, 0, 0.55);
-  --shadow-dock:
-      0 2px 8px rgba(0, 0, 0, 0.50),
-      0 12px 32px rgba(0, 0, 0, 0.55);
-  /* Focus ring as a token so every interactive element matches. */
-  --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus-ring);
-
-  /* ---- Motion — defined now, USED later. Calm + exact. ------------------ */
-  --dur-instant: 80ms;
-  --dur-fast:    140ms;
-  --dur-base:    220ms;
-  --dur-slow:    360ms;
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);   /* enter / most UI */
-  --ease-emphasis: cubic-bezier(0.3, 0, 0, 1);   /* expressive but controlled */
-  --ease-exit:     cubic-bezier(0.4, 0, 1, 1);   /* leave */
-
-  /* ---- Z-index scale --------------------------------------------------- */
-  --z-background: 0;
-  --z-content:    10;
-  --z-dock:       100;
-  --z-popover:    200;
-  --z-modal:      300;
-
-  /* Render native form controls / scrollbars dark. */
-  color-scheme: dark;
-}
-
-/* ---- Colour: LIGHT values (applied two ways below) ----------------------
-   Daylight at the observatory: a cool off-white field, white island bodies,
-   ink-navy text. Same single accent, darkened so links stay AA on light. The
-   page field is tinted (not pure white) so islands still read as discrete
-   instruments floating over a background. The identical override set is
-   applied via an explicit [data-theme="light"] AND via prefers-color-scheme
-   (scoped to :root:not([data-theme]) so a pinned theme always wins). */
-
-:root[data-theme="light"] {
-  --bg:             #eef1f5;
-  --surface:        #ffffff;  /* island body */
-  --surface-alt:    #f3f5f9;  /* nested panels, dock, code */
-  --surface-raised: #ffffff;
-
-  --border:         #d7dde6;
-  --border-strong:  #c2cad6;
-  --border-faint:   #e6eaf0;
-
-  /* Text measured on --surface (#ffffff) */
-  --text-primary:   #131822;  /* ~16.8:1 */
-  --text-secondary: #424c5b;  /* ~9.0:1  */
-  --text-muted:     #5d6675;  /* ~5.2:1  (AA) */
-  --text-faint:     #8b94a3;  /* decorative only */
-
-  --accent:         #1f6fb8;  /* ~5.0:1 on white (AA) */
-  --accent-fill:    #1f6fb8;  /* same value as link in light: white-on-fill 5.22:1, AA */
-  --accent-strong:  #185c9c;
-  --accent-quiet:   #1f6fb8;  /* pressed state = --accent; 5.0:1 on --surface (AA). #2a7fc9 was 4.22:1, below AA. */
-  --accent-soft:    rgba(31, 111, 184, 0.10);
-  --accent-line:    rgba(31, 111, 184, 0.32);
-  --accent-contrast:#ffffff;  /* white-on-fill: 5.22:1 on --accent-fill (AA) */
-
-  --positive:       #1f8a6b;
-  --warning:        #9a6f1f;
-  --danger:         #b34a3e;
-
-  --shadow-island:
-      0 1px 2px rgba(15, 23, 42, 0.06),
-      0 8px 24px rgba(15, 23, 42, 0.10);
-  --shadow-raised:
-      0 2px 6px rgba(15, 23, 42, 0.08),
-      0 16px 48px rgba(15, 23, 42, 0.14);
-  --shadow-dock:
-      0 2px 8px rgba(15, 23, 42, 0.10),
-      0 12px 32px rgba(15, 23, 42, 0.14);
-
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) {
-    --bg:             #eef1f5;
-    --surface:        #ffffff;
-    --surface-alt:    #f3f5f9;
-    --surface-raised: #ffffff;
-
-    --border:         #d7dde6;
-    --border-strong:  #c2cad6;
-    --border-faint:   #e6eaf0;
-
-    --text-primary:   #131822;
-    --text-secondary: #424c5b;
-    --text-muted:     #5d6675;
-    --text-faint:     #8b94a3;
-
-    --accent:         #1f6fb8;
-    --accent-fill:    #1f6fb8;  /* white-on-fill 5.22:1, AA */
-    --accent-strong:  #185c9c;
-    --accent-quiet:   #1f6fb8;  /* pressed = --accent; 5.0:1 on --surface (AA). #2a7fc9 was 4.22:1, below AA. */
-    --accent-soft:    rgba(31, 111, 184, 0.10);
-    --accent-line:    rgba(31, 111, 184, 0.32);
-    --accent-contrast:#ffffff;  /* white-on-fill: 5.22:1 on --accent-fill (AA) */
-
-    --positive:       #1f8a6b;
-    --warning:        #9a6f1f;
-    --danger:         #b34a3e;
-
-    --shadow-island:
-        0 1px 2px rgba(15, 23, 42, 0.06),
-        0 8px 24px rgba(15, 23, 42, 0.10);
-    --shadow-raised:
-        0 2px 6px rgba(15, 23, 42, 0.08),
-        0 16px 48px rgba(15, 23, 42, 0.14);
-    --shadow-dock:
-        0 2px 8px rgba(15, 23, 42, 0.10),
-        0 12px 32px rgba(15, 23, 42, 0.14);
-
-    color-scheme: light;
-  }
-}
-
-/* ---- Colour: NOTEBOOK theme (the SITE DEFAULT) -------------------------
-   A physicist's notebook: warm tan/cream paper, ivory "sheet" island cards,
-   sepia ink text, a sepia-brown accent. Pairs with the sketch black-hole
-   background. Set as default via <html data-theme="notebook"> (Layout); the
-   dark :root theme is the "real" / photoreal view reached from the toggle. */
-:root[data-theme="notebook"] {
-  --bg:             #efe5cf;  /* paper desk — matches the sketch paper */
-  --surface:        #f8f2e3;  /* island = a lighter sheet of paper */
-  --surface-alt:    #f1e9d6;
+  /* Names the figures and the drawings read their colours and sizes from. */
+  --bg: var(--desk);
+  --surface: #f8f2e3;
   --surface-raised: #fdf8ec;
-
-  --border:         #d9ccae;
-  --border-strong:  #c7b793;
-  --border-faint:   #e7ddc6;
-
-  /* Ink = pencil graphite (neutral, faintly cool) — not sepia. Words read like
-     they're written in pencil on the cream paper. */
-  --text-primary:   #2b2b31;  /* graphite ink */
+  --border: #d9ccae;
+  --border-strong: #c7b793;
+  --text-primary: var(--ink);
   --text-secondary: #4f4f57;
-  --text-muted:     #71717a;  /* labels/metadata (AA) */
-  --text-faint:     #9d9da6;  /* decorative only */
-
-  /* Accent = a darker pencil mark (links, eyebrow, dock, indicators). */
-  --accent:         #3a3a43;
-  --accent-fill:    #2b2b31;
-  --accent-strong:  #1d1d24;  /* hover = "pressed harder" */
-  --accent-quiet:   #2b2b31;
-  --accent-soft:    rgba(45, 45, 53, 0.10);
-  --accent-line:    rgba(45, 45, 53, 0.32);
-  --accent-contrast:#f6f1e6;
-
-  /* Graph-paper grid + grain for island cards (rules just below this block). */
-  --nb-grid:        rgba(60, 60, 70, 0.06);
-  --nb-grid-cell:   22px;
-
-  --positive:       #4a7a3c;
-  --warning:        #9a6f1f;
-  --danger:         #a8442f;
-
-  --shadow-island:
-      0 1px 2px rgba(60, 48, 28, 0.10),
-      0 8px 22px rgba(60, 48, 28, 0.12);
-  --shadow-raised:
-      0 2px 6px rgba(60, 48, 28, 0.12),
-      0 16px 40px rgba(60, 48, 28, 0.16);
-  --shadow-dock:
-      0 2px 8px rgba(60, 48, 28, 0.12),
-      0 12px 30px rgba(60, 48, 28, 0.16);
+  --text-muted: #71717a;
+  --text-faint: #9d9da6;
+  --accent: #3a3a43;
+  --accent-line: rgba(45, 45, 53, 0.32);
+  --danger: #a8442f;
+  --hairline: 1px;
+  --radius-sm: 5px;
+  --measure: 68ch;
+  --leading-snug: 1.35;
+  --tracking-label: 0.02em;
+  --text-xs: 0.7813rem;
+  --text-sm: 0.875rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
 
   color-scheme: light;
-}
-
-/* ---- Notebook tactility: grid paper + faint grain on island cards ----------
-   Scoped to notebook mode. The quiet island variant (e.g. the CV body) opts
-   OUT, staying clean paper for a purely-informative page. The grid lines and
-   grain are graphite (pencil), matching the ink. */
-:root[data-theme="notebook"] .island:not(.island--quiet) {
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"),
-    repeating-linear-gradient(to right,  var(--nb-grid) 0 1px, transparent 1px var(--nb-grid-cell)),
-    repeating-linear-gradient(to bottom, var(--nb-grid) 0 1px, transparent 1px var(--nb-grid-cell));
-}
-
-/* Notebook: graph paper fills the page background too (behind the islands). On
-   the home page the black-hole iframe covers this; the static pages show paper.
-   (The lensed grid behind the black hole itself is drawn in the renderer.) */
-:root[data-theme="notebook"] .bg-layer {
-  background-image:
-    repeating-linear-gradient(to right,  var(--nb-grid) 0 1px, transparent 1px var(--nb-grid-cell)),
-    repeating-linear-gradient(to bottom, var(--nb-grid) 0 1px, transparent 1px var(--nb-grid-cell));
-}
-
-/* Notebook: prose links get a pencil underline — graphite colour alone is too
-   quiet to read as a link on paper. */
-:root[data-theme="notebook"] :where(p, li, h1, h2, h3, h4, h5, h6, figcaption, blockquote, .prose) a {
-  text-decoration: underline;
-  text-decoration-color: var(--accent-line);
-  text-underline-offset: 0.18em;
-}
-
-/* ---- Notebook TYPE: rough graphite titles + the pencil hand ----------------
-   Titles (h1–h3) are set in Rock Salt and given a medium graphite grain via the
-   #nb-graphite SVG filter (defined in Layout.astro). Notebook ONLY — the dark
-   "real" theme keeps clean Fraunces titles with no grain. Body and everything
-   else stay Fraunces (set on <body>). Rock Salt has no true lowercase, so titles
-   read as a rough hand-lettered cap line — that's the intended look. To dial the
-   reach, edit the :where(...) list (e.g. drop h3 to spare card titles). */
-:root[data-theme="notebook"] :where(h1, h2, h3) {
-  font-family: var(--font-title);
-  font-weight: var(--weight-regular);
-  letter-spacing: 0.005em;   /* Rock Salt wants air, not the tight heading tracking */
-  line-height: 1.24;         /* room for rough ascenders/descenders under the filter */
-  filter: url(#nb-graphite);
-}
-
-/* The pencil HAND — Mali italic, self-hosted for easy swapping. Add .hand to
-   any accent you want hand-written (a margin note, a caption, a pull-quote); it
-   picks up the same graphite grain. Legible enough for short phrases. */
-:root[data-theme="notebook"] .hand {
-  font-family: var(--font-hand);
-  font-style: italic;
-  filter: url(#nb-graphite);
 }
 
 /* ==========================================================================
-   2. CSS RESET (small + modern)
+   2. RESET
    ========================================================================== */
 
 *, *::before, *::after { box-sizing: border-box; }
-
 * { margin: 0; }
-
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  -moz-tab-size: 4;
-  tab-size: 4;
+  scroll-padding-top: calc(2.5 * var(--sq));   /* nothing that is jumped to hides under the words along the top */
 }
-
-body {
-  min-height: 100svh;
-  line-height: var(--leading-body);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-}
-
-img, picture, video, canvas, svg {
-  display: block;
-  max-width: 100%;
-}
-
-input, button, textarea, select { font: inherit; color: inherit; }
-
-button { background: none; border: none; cursor: pointer; }
-
-a { color: inherit; text-decoration: inherit; }
-
-/* Opt-in list reset for nav/dock lists. */
-ul[role="list"], ol[role="list"], .reset-list {
-  list-style: none;
-  padding: 0;
-}
-
+img, canvas, svg { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; }
+ul { padding: 0; list-style: none; }
 p, h1, h2, h3, h4, li, figcaption { overflow-wrap: break-word; }
+h1, h2, h3, h4 { font-weight: 400; text-wrap: balance; }
+p { text-wrap: pretty; }
+b, strong { font-weight: 500; }
 
-/* Headings don't inherit UA bold — weight is controlled via tokens. */
-:where(h1, h2, h3, h4, h5, h6) { font-weight: var(--weight-regular); }
-:where(h1, h2, h3, h4) { text-wrap: balance; }
-:where(p) { text-wrap: pretty; }
-
-/* New stacking context for the app root (keeps backgrounds behind content). */
-#root, #__astro { isolation: isolate; }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    transition-delay: 0s !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* ==========================================================================
-   3. BASE ELEMENT STYLES
-   ========================================================================== */
-
-body {
-  font-family: var(--font-serif);
-  font-optical-sizing: auto;
-  font-weight: var(--weight-regular);
-  font-size: var(--text-base);
-  color: var(--text-primary);
-  background-color: var(--bg);
-  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
-  /* Never let the browser fake a weight or slant. This structurally protects
-     the strict two-weight (400/500) rule — no faux bold can ever appear, in
-     either the sans or the optional serif voice. */
-  font-synthesis: none;
-}
-
-::selection { background: var(--selection-bg); color: var(--selection-fg); }
-
-/* Headings — sentence case is an authoring rule; here we set scale, weight,
-   leading, tracking. h1 uses a fluid clamp so the hero breathes on wide
-   screens without a media query. */
-h1 {
-  font-size: clamp(var(--text-2xl), 4.5vw, var(--text-3xl));
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
-  color: var(--text-primary);
-}
-h2 {
-  font-size: var(--text-chapter);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-tight);
-  font-weight: var(--weight-medium);
-  color: var(--text-primary);
-}
-h3 {
-  font-size: var(--text-lg);
-  line-height: var(--leading-snug);
-  font-weight: var(--weight-medium);
-  color: var(--text-primary);
-}
-h4 {
-  font-size: var(--text-md);
-  line-height: var(--leading-snug);
-  font-weight: var(--weight-medium);
-  color: var(--text-primary);
-}
-
-/* Dark "real" view runs the interior titles a notch larger than the shared
-   scale. In notebook mode the chunky Rock Salt title face already reads big;
-   the clean Fraunces headings of the real view look quieter at the same size,
-   so h1–h3 get more presence here — dark ONLY (notebook + light keep the scale). */
-:root[data-theme="dark"] h1 { font-size: clamp(var(--text-2xl), 5vw, 2.75rem); }
-:root[data-theme="dark"] h2 { font-size: var(--text-2xl); }
-:root[data-theme="dark"] h3 { font-size: var(--text-xl); }
-
-p { line-height: var(--leading-body); }
-p, ul, ol { max-width: var(--measure); }
-
-/* Links — the accent, restrained. Underline only on hover/focus so body prose
-   stays calm; colour carries the affordance. */
-a {
-  color: var(--accent);
-  text-decoration: none;
-  text-decoration-color: var(--accent-line);
-  text-underline-offset: 0.18em;
-  transition: color var(--dur-fast) var(--ease-standard),
-              text-decoration-color var(--dur-fast) var(--ease-standard);
-}
-a:hover { color: var(--accent-strong); }
-a:active { color: var(--accent-quiet); }
-
-/* Underline-on-hover ONLY for links inside prose. Structural links (cards,
-   dock, flyout) may change colour but must never underline their contents. */
-:where(p, li, h1, h2, h3, h4, h5, h6, figcaption, blockquote, .prose) a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-}
-
-strong, b { font-weight: var(--weight-medium); }
-
-/* Visible, consistent focus for keyboard users everywhere. */
-:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
-  outline: none;
-  box-shadow: var(--ring);
-  border-radius: var(--radius-xs);
-}
-:focus:not(:focus-visible) { outline: none; }
-
-/* Code + data — the mono voice of the instrument. */
-code, kbd, samp, pre {
-  font-family: var(--font-mono);
-  font-size: 0.92em;
-}
-code:not(pre code) {
-  background: var(--surface-alt);
-  border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-xs);
-  padding: 0.1em 0.38em;
-}
-pre {
-  background: var(--surface-alt);
-  border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-4);
-  overflow-x: auto;
-}
-
-hr {
-  border: none;
-  border-top: var(--hairline) solid var(--border);
-  margin-block: var(--space-6);
-}
-
-small { font-size: var(--text-sm); color: var(--text-secondary); }
-
-/* Quiet scrollbars that match the instrument (where supported). */
-* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
-
-/* ==========================================================================
-   4. THE .island UTILITY
-   --------------------------------------------------------------------------
-   Core promise: an island stays perfectly legible over a vivid, busy,
-   colourful full-bleed background (accreting black hole, galaxy field,
-   detector event). Strategy:
-     • A near-opaque surface (98%) — the background never bleeds THROUGH text.
-       The 2% transparency only seats the island in the scene; legibility is
-       owned by the fill, NOT by blur.
-     • A hairline border + a faint inner top highlight = a machined edge that
-       reads against ANY background colour (light edge over a dark scene; the
-       border over a light scene).
-     • A layered drop shadow to separate the island from whatever is behind.
-     • NO heavy backdrop blur (that's the glassmorphism the brief forbids and
-       it tanks legibility/perf over busy imagery). A whisper of saturate-only
-       backdrop-filter is optional and degrades gracefully.
-   ========================================================================== */
-
-.island {
-  position: relative;
-  /* own stacking context so the lensing-grid micro-motif (a z-index:-1 canvas
-     re-parented in by LensGrid.astro) sits above the card surface but below the
-     text — the mini-event plays on the card without ever crossing what you read. */
-  isolation: isolate;
-  background-color: color-mix(in srgb, var(--surface) 98%, transparent);
-  border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--island-pad);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-island);
-  /* Optional, subtle: deepen colours behind the 2% gap without blurring text.
-     saturate-only — no blur — so it never smears the scene into mush. */
-  -webkit-backdrop-filter: saturate(115%);
-  backdrop-filter: saturate(115%);
-}
-
-/* The edge as a MATERIAL, not a UI stroke: a full bevel — lit along the top-left,
-   shadowed along the bottom-right — so the card reads as a raised machined panel
-   (real view) or a sheet of paper catching desk light (notebook), rather than a
-   flat rectangle with a hairline around it. Pointer-transparent, theme-tuned. */
-:root                        { --edge-light: rgba(255, 255, 255, 0.07); --edge-dark: rgba(0, 0, 0, 0.50); }
-:root[data-theme="notebook"] { --edge-light: rgba(255, 251, 242, 0.90); --edge-dark: rgba(95, 72, 40, 0.17); }
-:root[data-theme="light"]    { --edge-light: rgba(255, 255, 255, 0.95); --edge-dark: rgba(40, 55, 75, 0.10); }
-.island::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: -3; /* below the grid canvas + text, so the grid can reach the edge */
-  box-shadow:
-    inset 1px 1px 0 0 var(--edge-light),
-    inset -1px -1px 0 0 var(--edge-dark);
-}
-/* Notebook sheets get a real PAPER edge: the crisp UI border is dropped and a
-   deckle (a slightly torn, irregular edge) is drawn on a filtered border layer,
-   so the sheet looks cut from paper rather than stroked by software. */
-:root[data-theme="notebook"] .island:not(.island--quiet) { border-color: transparent; }
-:root[data-theme="notebook"] .island:not(.island--quiet)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 1.5px solid var(--border-strong);
-  pointer-events: none;
-  z-index: -2; /* the torn edge sits BEHIND the grid, so the grid reaches it (like printed paper) */
-  filter: url(#paper-edge);
-}
-
-/* The lensing cursor micro-motif lives INSIDE the hovered island, behind its
-   text (one canvas, re-parented here by LensGrid.astro). */
-.island-lens {
-  position: absolute;
-  z-index: -1; /* above the card surface, below the text */
-  pointer-events: none;
-  /* size + inset are set inline by LensGrid.astro to cover the card's BORDER box,
-     so the warped grid lines up exactly with the static CSS graph paper. */
-}
-
-/* Internal vertical rhythm for island content. */
-.island > * + * { margin-top: var(--space-4); }
-
-/* Where an island sits over an UNKNOWN / extra-busy background and must be
-   bulletproof, opt into full opacity. */
-.island--solid {
-  background-color: var(--surface);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-/* A quieter, recessed island (e.g. CV, where the background is dialled down). */
-.island--quiet {
-  background-color: var(--surface-alt);
-  box-shadow: none;
-  border-color: var(--border-faint);
-}
-
-/* Tighter padding variant for compact cards. */
-.island--compact { --island-pad: var(--space-4); }
-
-/* Larger, calmer variant for hero / feature cards. */
-.island--lg { --island-pad: var(--space-7); border-radius: var(--radius-lg); }
-
-/* Optional accent edge — a single indicator stripe down the leading edge.
-   Use SPARINGLY (e.g. the active research direction), like a lit LED. */
-.island--accent { border-left: 2px solid var(--accent); }
-
-/* ── Resizable islands (a GLOBAL view toggle) ──────────────────────────────
-   A quiet corner trigger steps EVERY island on the page through three sizes at
-   once (state is data-islands on <html>, persisted in localStorage), one
-   level per click — full ↔ default ↔ side:
-     • full — every panel grows to nearly full width, KEEPING its natural height
-              (no scrim, still in the scroll flow; the scene shows between).
-     • side — the whole page folds to ONE tall bar on the far left: the page
-              title, a single vertical line, ~75% tall and vertically centred. */
-.island-controls {
-  position: absolute;
-  top: var(--space-3);
-  inset-inline-end: var(--space-3);
-  display: inline-flex;
-  gap: 2px;
-  z-index: 2;
-  opacity: 0;
-  transition: opacity 0.18s ease;
-}
-.island:hover > .island-controls,
-.island:focus-within > .island-controls { opacity: 1; }
-/* touch devices have no hover — keep the controls gently visible */
-@media (hover: none) { .island-controls { opacity: 0.6; } }
-
-.island-ctl {
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  color: var(--text-secondary);
-  background: color-mix(in srgb, var(--surface-alt) 82%, transparent);
-  border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-}
-.island-ctl:hover { color: var(--accent); border-color: var(--border-strong); }
-.island-ctl svg { width: 15px; height: 15px; }
-/* at full size there's nowhere bigger to go — drop the enlarge control, leave one */
-:root[data-islands="full"] [data-island-expand] { display: none; }
-
-/* On a phone an island is already about as wide as the viewport allows, so
-   "enlarge" has nowhere to go: it would only trim the margins. What is worth
-   having is ONE button that alternates — minimise to see the background, then
-   restore. So exactly one of the pair is shown at a time, chosen by the current
-   level: shrink while the islands are normal, expand once they are minimised. */
-@media (max-width: 899px) {
-  .island-controls [data-island-expand] { display: none; }
-  :root[data-islands="side"] .island-controls [data-island-shrink] { display: none; }
-  :root[data-islands="side"] .island-controls [data-island-expand] { display: inline-grid; }
-}
-
-/* FULL — each island widens to nearly fill the viewport but keeps its own height,
-   so it stays a flow child you scroll straight past (the scene shows between). */
-:root[data-islands="full"] .island {
-  --full-gutter: var(--space-6);
-  --island-pad: var(--space-7);
-  align-self: flex-start;
-  width: calc(100vw - 2 * var(--full-gutter));
-  max-width: calc(100vw - 2 * var(--full-gutter));
-  /* centred-column branch (mobile / < 900px): classic full-bleed, then inset */
-  margin-inline: calc(50% - 50vw + var(--full-gutter)) 0;
-  border-radius: var(--radius-lg);
-}
-@media (min-width: 900px) {
-  /* the column is left-pinned: margin-left --space-7, padding-inline --space-5 */
-  :root[data-islands="full"] .island {
-    margin-inline: calc(var(--full-gutter) - var(--space-7) - var(--space-5)) 0;
-  }
-}
-/* In full view the text fills the wide card too — drop the reading-measure cap so
-   lines run the width of the card instead of wrapping at ~halfway. */
-:root[data-islands="full"] .island :where(p, ul, ol, li, blockquote) { max-width: none; }
-
-/* SIDE — the column disappears; one tall page-title bar takes the far left.
-   :root[data-islands] (0,3,0) outranks PageShell's scoped .column (0,2,0). */
-:root[data-islands="side"] .column { display: none; }
-
-.page-spine {
-  display: none;
-  position: fixed;
-  left: var(--space-2);              /* almost touching the wall */
-  top: 50%;
-  transform: translateY(-50%);
-  width: 46px;
-  height: 75vh;                      /* long, just for the sake of it */
-  z-index: var(--z-content);
-  align-items: center;
-  justify-content: center;          /* the title sits in the middle */
-  padding: var(--space-5) 0;
-  color: var(--text-secondary);
-  background-color: var(--surface);
-  border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-island);
-  cursor: pointer;
-  font: inherit;
-}
-:root[data-islands="side"] .page-spine { display: flex; }
-.page-spine:hover { color: var(--accent); border-color: var(--border-strong); }
-.page-spine-bracket {
-  position: absolute;
-  top: var(--space-4);
-  font-size: 15px;
-  line-height: 1;
-  color: var(--accent);
-}
-.page-spine-title {
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-  font-size: var(--text-sm);
-  letter-spacing: 0.02em;
-  max-height: calc(75vh - 5rem);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
+:where(a, button, summary):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-islands="full"] .island { animation: island-pop 0.24s ease both; }
-  .page-spine { animation: island-pop 0.24s ease both; }
+  html { scroll-behavior: smooth; }
 }
-@keyframes island-pop { from { opacity: 0.55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
 
 /* ==========================================================================
-   5. BASE UTILITIES (reused by the dock + page shell later)
+   3. THE DESK, THE DRAWING AND THE BAND OF PAPER
    ========================================================================== */
 
-/* Centred content column with comfortable gutters. */
-.shell {
-  width: 100%;
-  max-width: var(--content-max);
-  margin-inline: auto;
-  padding-inline: var(--space-5);
-}
-
-/* Vertical rhythm helpers: stack children with a consistent gap. */
-.stack    { display: flex; flex-direction: column; gap: var(--space-4); }
-.stack-sm { gap: var(--space-2); }
-.stack-lg { gap: var(--space-6); }
-
-/* A surface step the dock / popovers reuse (no island shadow or edge). */
-.surface-step {
-  background-color: var(--surface-alt);
-  border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-md);
-}
-
-/* Bottom-dock base look (positioning is set here; the hover-expand behaviour
-   comes in a later step). A floating, near-opaque raised panel with a hairline
-   edge + dock shadow — same instrument language as the island. */
-.dock {
-  position: fixed;
-  left: 50%;
-  /* iOS-notch-safe from the foundation: clears the home-indicator inset so the
-     future dock is never retrofitted for the safe area. */
-  bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
-  z-index: var(--z-dock);
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-2);
-  background-color: color-mix(in srgb, var(--surface-raised) 96%, transparent);
-  border: var(--hairline) solid var(--border-strong);
-  border-radius: var(--radius-dock);
-  box-shadow: var(--shadow-dock);
-  -webkit-backdrop-filter: saturate(120%);
-  backdrop-filter: saturate(120%);
-}
-
-/* A single dock item — square, crisp, accent-lit when active or hovered. */
-.dock-item {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  background: transparent;
-  border: var(--hairline) solid transparent;
-  transition: color var(--dur-fast) var(--ease-standard),
-              background-color var(--dur-fast) var(--ease-standard),
-              border-color var(--dur-fast) var(--ease-standard);
-}
-.dock-item:hover {
-  color: var(--text-primary);
-  background-color: var(--accent-soft);
-  border-color: var(--accent-line);
-}
-.dock-item[aria-current="page"],
-.dock-item.is-active {
-  color: var(--accent);
-  background-color: var(--accent-soft);
-  border-color: var(--accent-line);
-}
-
-/* Larger touch targets on coarse pointers — the dock is the site's only nav. */
-@media (pointer: coarse) {
-  .dock-item { width: 2.75rem; height: 2.75rem; }
-}
-
-/* Mono "instrument readout" label — small, sentence case, lightly tracked.
-   For coordinates, dates, tags, status lines. NOT all-caps. */
-.label {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-label);
-  color: var(--text-muted);
-}
-
-/* Eyebrow above a heading: a short accent-coloured mono kicker. */
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-label);
-  color: var(--accent);
-}
-
-/* The little indicator dot — the literal "LED". */
-.indicator {
-  display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: var(--radius-round);
-  background-color: var(--accent);
-  vertical-align: baseline;
-}
-.indicator--positive { background-color: var(--positive); }
-.indicator--warning  { background-color: var(--warning); }
-.indicator--danger   { background-color: var(--danger); }
-
-/* Optional scholarly serif voice — OPT-IN ONLY, never the default.
-   Add .display (or .heading-serif) to a heading to render it in the transitional
-   serif (--font-display: Charter → Source Serif 4 → Georgia). Lets Arden A/B a
-   serif h1 later without touching markup or the sans default. Stays on the two
-   weights only; font-synthesis:none (set on body) prevents faux bold/italic. */
-.display,
-.heading-serif {
-  font-family: var(--font-display);
+body {
+  background: var(--desk);
+  color: var(--ink);
+  font: 400 17px/var(--sq) var(--font-text);
   font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Text helpers. */
-.text-secondary { color: var(--text-secondary); }
-.text-muted     { color: var(--text-muted); }
-.lead {
-  font-size: var(--text-md);
-  color: var(--text-secondary);
-  line-height: var(--leading-snug);
-}
-
-/* A page heading block: eyebrow + h1 + lead, constrained for comfortable reading. */
-.page-head { max-width: 48rem; margin-bottom: var(--space-7); }
-
-/* Accessibility: visually-hidden (icon-only dock labels, skip links). */
-.visually-hidden {
-  position: absolute !important;
-  width: 1px; height: 1px;
-  padding: 0; margin: -1px;
+/* The drawing stays where it is while the paper scrolls. Its height is pinned to the LARGE
+   viewport (lvh), which does not change when the address bar of a phone slides away: a drawing
+   that follows the height would jump on every scroll. */
+.drawing {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100lvh;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .15 0 0 0 0 .12 .9 0 0 0 -.33'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E")
+    var(--desk);
+}
+/* The strip to the left of the paper, where src/scripts/left-edge.ts lets the drawing run on. */
+.drawing .edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--left);
+  height: 100%;
+}
+
+.band {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: calc(24 * var(--sq) + 1px);
+  min-height: 100vh;
+  margin-left: var(--left);
+  padding: 0 var(--side) calc(3 * var(--sq));
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(to right, var(--rule) 1px, transparent 1px),
+    linear-gradient(var(--rule) 1px, transparent 1px);
+  background-size: var(--sq) var(--sq);
+  background-position: 0 0, 0 var(--drop);
+  box-shadow: 0 0 0 1px var(--hairline-paper);
+}
+.band > header { margin-top: calc(2.5 * var(--sq)); }
+.band > section { margin-top: calc(2 * var(--sq)); }
+.band > section:not(:has(h2)) { margin-top: var(--sq); }   /* a part of the section before it */
+.band > header:focus { outline: none; }                    /* where the skip link lands */
+
+/* ==========================================================================
+   4. TEXT ON THE PAPER
+   ========================================================================== */
+
+/* One empty line between blocks, none under a heading. */
+.band > :is(header, section) > * + * { margin-top: var(--sq); }
+.band :is(h1, h2, h3, h4) + :is(p, ul, h3),
+.band .eyebrow + h1 { margin-top: 0; }
+
+.eyebrow { color: var(--soft); }
+
+/* Headings are two squares high, sub-headings one. */
+.band h1 {
+  margin-left: -3px;
+  padding: calc(0.5 * var(--sq)) 0;
+  font: 400 30px/calc(2 * var(--sq)) var(--font-hand);
+}
+.band h2 {
+  padding: calc(0.5 * var(--sq)) 0;
+  font: 400 20px/var(--sq) var(--font-hand);
+}
+.band h3 { font-size: 19px; font-weight: 500; }
+.band h4 { font-size: 17px; font-weight: 500; }
+
+.band li { position: relative; padding-left: var(--sq); }
+.band li::before { content: "\2013"; position: absolute; left: 6px; color: var(--soft); }
+
+/* Links are underlined in red-brown pencil, and the words lean the same way. */
+.band :is(p, li, h2, h3, figcaption) a {
+  color: var(--link);
+  text-decoration: underline rgba(112, 44, 25, 0.75) 1.5px;
+  text-underline-offset: 4px;
+}
+.band :is(p, li, h2, h3, figcaption) a:hover { text-decoration-color: currentColor; text-decoration-thickness: 2.5px; }
+
+.band sub { font-size: 0.7em; line-height: 0; vertical-align: -0.24em; font-variant-numeric: lining-nums; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-  border: 0;
 }
-
-/* Skip link — appears on focus, lands above the dock. */
 .skip-link {
-  position: fixed;
-  top: var(--space-3);
-  left: var(--space-3);
-  z-index: var(--z-modal);
-  padding: var(--space-2) var(--space-4);
-  background: var(--surface-raised);
-  border: var(--hairline) solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  transform: translateY(-150%);
-  transition: transform var(--dur-fast) var(--ease-standard);
+  position: absolute;
+  z-index: 20;
+  top: -60px;
+  left: 12px;
+  padding: 6px 12px;
+  background: var(--paper);
+  color: var(--ink);
 }
-.skip-link:focus { transform: translateY(0); }
+.skip-link:focus { top: 12px; }
 
-/* ── Mobile: clear the bottom-right corner ────────────────────────────────────
-   Every page-specific control cluster is fixed to the bottom-right, and on a
-   phone that row wraps across the dock and over the content beneath it (the CV
-   page is the worst case, with four controls). None of them is load-bearing:
-   each background keeps its default mode, so hiding the controls costs a
-   preference, not a feature. The mode toggle is top-right and stays, so light
-   and dark remain switchable. 900px matches the breakpoint the black-hole
-   background and the dock's research flyout already use. */
-@media (max-width: 899px) {
-  .collider-controls,
-  .nu-controls,
-  .pso-controls,
-  .genesis-toggle,
-  .gw-replay {
-    display: none !important;
-  }
+/* ==========================================================================
+   5. FIGURES, TABLES AND CODE
+   They may use the margins of the paper. src/scripts/whole-squares.ts rounds
+   their height up to whole squares, so the text after them stays on the lines.
+   ========================================================================== */
+
+.band figure,
+.band .table-scroll,
+.band pre { margin: var(--sq) calc(-1 * var(--sq)) 0; }
+
+/* Drawn with the ink and the typeface of the page, square corners, nothing pale. */
+.band figure {
+  font-size: 16px;
+  line-height: 1.6;
+  --surface: transparent;
+  --border: rgba(43, 43, 49, 0.34);
+  --border-strong: rgba(43, 43, 49, 0.55);
+  --accent: var(--ink);
+  --accent-line: rgba(43, 43, 49, 0.8);
+  --text-secondary: var(--soft);
+  --text-muted: var(--soft);
+  --text-faint: var(--soft);
+  --font-mono: var(--font-text);
+  --tracking-label: 0;
+  --text-xs: 14px;
+  --radius-sm: 0px;
+}
+.band figcaption,
+.band .table-scroll + p { font-size: 15px; line-height: var(--sq); color: var(--soft); }
+.band figcaption { padding-inline: var(--sq); }
+
+/* One row per square, so the rows sit on the ruled lines too. */
+.band .table-scroll { padding-inline: var(--sq); overflow-x: auto; }
+.band .table-scroll + p { margin-top: 0; }
+.band table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.band :is(th, td) { height: var(--sq); padding: 0 var(--sq) 0 0; line-height: 27px; white-space: nowrap; }
+.band :is(th, td):last-child { padding-right: 0; }
+.band th { border-bottom: 1px solid var(--ink); font-weight: 500; text-align: left; }
+.band [align="right"] { text-align: right; }
+
+.band :is(code, pre) { font-family: var(--font-mono); }
+.band code { font-size: 0.88em; line-height: 1; }
+.band pre { padding: 0 var(--sq); overflow-x: auto; font-size: 13.5px; }
+.band pre code { font-size: inherit; line-height: inherit; }
+
+/* ==========================================================================
+   6. SMALL SCREENS
+   Phones and small tablets: the drawing has the top of the page and the paper
+   slides up over it.
+   ========================================================================== */
+
+@media (max-width: 1040px) {
+  :root { --side: max(clamp(20px, 6vw, 56px), calc(50vw - 11 * var(--sq))); }   /* text never wider than 22 squares */
+  body { --open: 38vh; }
+  body[data-page="home"] { --open: 46vh; }
+  .drawing { height: var(--open); }
+  .drawing .edge { display: none; }
+  .band { width: 100%; margin: var(--open) 0 0; }
+  .band > header { margin-top: calc(2 * var(--sq)); }
+  .band h1 { padding: 7px 0; font-size: clamp(22px, 6.4vw, 31px); line-height: calc(1.5 * var(--sq)); }
+  .band figure,
+  .band .table-scroll,
+  .band pre { margin-inline: 0; }
+  .band figcaption,
+  .band .table-scroll { padding-inline: 0; }
+}
+@media (max-width: 600px) {
+  .band table { font-size: 15px; }
+  .band :is(th, td) { padding-right: 10px; }
+  .band th { white-space: normal; vertical-align: bottom; }
 }

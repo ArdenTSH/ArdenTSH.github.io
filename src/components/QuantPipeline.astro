@@ -67,11 +67,6 @@
 </figure>
 
 <style>
-  .quant {
-    margin: var(--space-4) 0 0;
-    max-width: var(--measure);
-  }
-
   .quant-flow {
     display: flex;
     flex-direction: column;
@@ -151,12 +146,11 @@
     font-size: var(--text-xs);
     letter-spacing: var(--tracking-label);
     color: var(--text-secondary);
+    white-space: nowrap;
   }
 
   .quant-caption {
     margin-top: var(--space-3);
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
   }
 
   /* ── Wide: lay the flow out left to right ──────────────────────────────── */
@@ -175,4 +169,5 @@
     }
     .arrow-glyph { transform: none; }
   }
+  .arrow--labelled { gap: 10px; }   /* room between the arrow and the word above it */
 </style>

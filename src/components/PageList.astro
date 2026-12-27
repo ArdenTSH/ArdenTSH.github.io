@@ -1,0 +1,35 @@
+---
+// <PageList>: the last line of every page. Whose site this is and all of its pages, so that a
+// reader who goes through them in order always sees what is left.
+import { eden, researchAreas, site } from "../config/site";
+
+interface Props {
+  page: string;
+}
+const { page } = Astro.props;
+const pages = [
+  { name: "Home", page: "home", href: "/" },
+  ...researchAreas.map((a) => ({ name: a.short, page: a.slug, href: `/research/${a.slug}/` })),
+  { name: eden.title, page: "eden", href: "/eden/" },
+  { name: "CV", page: "cv", href: site.cv },
+];
+---
+
+<nav class="all" aria-label="All pages">
+  <span>{site.name}</span>
+  {pages.map((p) => (p.page === page ? <span aria-current="page">{p.name}</span> : <a href={p.href}>{p.name}</a>))}
+</nav>
+
+<style>
+  .all {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 18px;
+    margin-top: calc(2 * var(--sq));
+    font-size: 15px;
+    color: var(--soft);
+  }
+  .all a { text-decoration: underline rgba(112, 44, 25, 0.75) 1px; text-underline-offset: 4px; }
+  .all a:hover { text-decoration-color: currentColor; text-decoration-thickness: 2.5px; }
+  .all [aria-current] { color: var(--ink); font-weight: 500; }
+</style>

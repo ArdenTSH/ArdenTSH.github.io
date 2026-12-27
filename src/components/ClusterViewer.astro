@@ -6,8 +6,7 @@
 //
 // Contract (same as every animation on the site): draws only while on screen
 // (IntersectionObserver), ~30fps gate, honours prefers-reduced-motion (a single
-// static frame, still draggable), re-reads theme colours on data-theme changes,
-// and is removable: delete the component and the page simply loses the figure.
+// static frame, still draggable), and is removable: delete the component and the page simply loses the figure.
 //
 //   <ClusterViewer src="/structures/C20_fullerene.xyz" label="C₂₀ fullerene" />
 //
@@ -15,6 +14,7 @@
 // `bond` is the bonding cutoff in Å (C–C single/aromatic ≈ 1.4–1.5, so 1.75 is safe).
 import fs from "node:fs";
 import path from "node:path";
+import { withSubscripts } from "../scripts/subscripts";
 
 interface Props {
   src: string;
@@ -45,17 +45,13 @@ const radius = Math.max(...atoms.map((p) => Math.hypot(p[0], p[1], p[2])));
 <figure class="cluster-viewer" data-atoms={JSON.stringify(atoms)} data-bonds={JSON.stringify(bonds)} data-radius={radius.toFixed(4)}>
   <canvas class="cluster-canvas" role="img" aria-label={`${label}: ${n} atoms, ${bonds.length} bonds. Drag to rotate.`}></canvas>
   <figcaption class="cluster-caption">
-    <span class="cluster-label">{label}</span>
+    <span class="cluster-label" set:html={withSubscripts(label)} />
     <span class="cluster-meta">{n} atoms · {bonds.length} bonds · drag to rotate</span>
     <a class="cluster-download" href={src} download>Download .xyz</a>
   </figcaption>
 </figure>
 
 <style>
-  .cluster-viewer {
-    margin: var(--space-4) 0 0;
-    max-width: var(--measure);
-  }
   .cluster-canvas {
     display: block;
     width: 100%;
@@ -64,7 +60,7 @@ const radius = Math.max(...atoms.map((p) => Math.hypot(p[0], p[1], p[2])));
     border-radius: var(--radius-sm);
     background: var(--surface);
     cursor: grab;
-    touch-action: none;
+    touch-action: pan-y;   /* a swipe that starts on it still scrolls the page */
   }
   .cluster-canvas:active { cursor: grabbing; }
   .cluster-caption {
@@ -73,10 +69,6 @@ const radius = Math.max(...atoms.map((p) => Math.hypot(p[0], p[1], p[2])));
     gap: var(--space-1) var(--space-3);
     align-items: baseline;
     margin-top: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: var(--tracking-label);
-    color: var(--text-secondary);
   }
   .cluster-label { color: var(--text-primary); }
   .cluster-download { margin-left: auto; }
@@ -103,7 +95,7 @@ const radius = Math.max(...atoms.map((p) => Math.hypot(p[0], p[1], p[2])));
     let visible = false, dragging = false, dirty = true;
     let last = 0;
 
-    // ── Theme colours (re-read when data-theme flips) ──────────────────────
+    // ── Colours, from the names in global.css ──────────────────────────────
     let ink = "#1a1a1a", muted = "#666", faint = "#aaa", paper = "#fff";
     const readColours = () => {
       const cs = getComputedStyle(document.documentElement);
@@ -114,7 +106,6 @@ const radius = Math.max(...atoms.map((p) => Math.hypot(p[0], p[1], p[2])));
       dirty = true;
     };
     readColours();
-    new MutationObserver(readColours).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();

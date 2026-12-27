@@ -7,6 +7,7 @@ dist/
 # Local tooling + internal planning — kept out of the public site repo
 .claude/
 CLAUDE.md
+AGENTS.md
 PLAN.md
 HANDOFF.md
 HANDOFF_v2.md
@@ -15,6 +16,3 @@ MATTER_SENDOFF.md
 PSO_FIELD_HANDOFF.md
 handoffs/
 attic/
-
-# The vendored black-hole renderer (public/blackhole/) now ships — MIT-licensed
-# (see its LICENSE / COPYRIGHT.md); the non-MIT sky was replaced with a CC0 starfield.

@@ -1,5 +1,5 @@
 ---
-// ColliderField — 3D collision event display (CV page). Two beams come in along
+// ColliderField — 3D collision event display (Eden: a CERN for AI). Two beams come in along
 // the BEAM AXIS (z), meet at the centre, and BOOM — a spray of HELICAL tracks
 // reconstructs outward inside a cylindrical detector you can ORBIT (gentle auto-
 // rotate that yields to drag), exactly the neutrino-page 3D tech. Charged tracks
@@ -10,20 +10,29 @@
 // (window.colliderSetMode): "colourful" = full pT rainbow, "quiet" = colour-by-
 // object-type, "muted" = monochrome ink. window.colliderRestart() /
 // colliderSetMode(...) / colliderSetBarrel(bool) + a "collider:pattern" event drive
-// the controls. Paused offscreen; reduced-motion shows one settled event, ¾ view.
+// the label beside it (DrawingLabel). Always opens in colour. Paused offscreen;
+// reduced-motion shows one settled event, ¾ view. The colours are explained in the
+// key of the label, so a colour changed here has to be changed in src/config/site.ts too.
 ---
 
 <canvas class="collider-field" aria-hidden="true"></canvas>
 
 <style>
+  /* Wider than the window, so that the collision sits in the open space beside the
+     paper; what would lie under the paper is not drawn. */
   .collider-field {
     position: absolute;
-    inset: 0;
-    width: 100%;
+    top: 0;
+    left: 0;
+    width: calc(89.3vw + 0.893 * var(--right));
+    max-width: none;
     height: 100%;
-    display: block;
-    touch-action: none;
+    clip-path: inset(0 0 0 calc(var(--right) + 1px));
+    touch-action: pan-y;   /* a swipe that starts on the drawing still scrolls the page */
     cursor: grab;
+  }
+  @media (max-width: 1040px) {
+    .collider-field { width: 100%; clip-path: none; }
   }
   .collider-field:active { cursor: grabbing; }
 </style>
@@ -69,7 +78,6 @@
     type Mode = "colourful" | "quiet" | "muted";
     let mode: Mode = "colourful";
     let showBarrel = true;
-    try { const v = localStorage.getItem("collider-mode"); if (v === "colourful" || v === "quiet" || v === "muted") mode = v; } catch (e) {}
     try { const v = localStorage.getItem("collider-barrel"); if (v !== null) showBarrel = v === "on"; } catch (e) {}
 
     type Trk = { pts: number[][]; w: number; pt: number; len: number; kind: string; hue?: number };
@@ -151,15 +159,15 @@
     };
 
     // ---- colour per mode ---------------------------------------------------
-    const COL = { lep: "#e5484d", em: "#43c66f" };
+    const COL = { lep: "#a23a2a", em: "#3d7446" };
     const trackColour = (t: Trk) => {
       if (mode === "muted") return ink;
-      if (mode === "colourful") return `hsl(${Math.round(220 - 210 * t.pt)}, 72%, 55%)`;
+      if (mode === "colourful") return `hsl(${Math.round(220 - 210 * t.pt)}, 54%, 32%)`;
       if (t.kind === "lep") return COL.lep;
       if (t.kind === "photon") return COL.em;
       if (t.kind === "soft") return softCol;
-      if (t.kind === "jet") return `hsl(${(t.hue ?? 40).toFixed(0)}, 78%, 56%)`;
-      return `hsl(${(195 - 157 * t.pt).toFixed(0)}, 60%, 57%)`;
+      if (t.kind === "jet") return `hsl(${(t.hue ?? 40).toFixed(0)}, 62%, 34%)`;
+      return "hsl(206, 40%, 36%)";
     };
 
     // ---- camera / projection (the neutrino-page 3D tech) -------------------
@@ -275,7 +283,8 @@
 
     const initSequence = () => {
       const key = pickPattern(); buildPattern(key);
-      try { (window as any).colliderPattern = LABELS[key]; window.dispatchEvent(new CustomEvent("collider:pattern", { detail: LABELS[key] })); } catch (e) {}
+      canvas.dataset.collision = LABELS[key];                       // the label beside the drawing names it
+      window.dispatchEvent(new CustomEvent("collider:pattern"));
     };
     const redraw = () => { if (!started) render(FULL, 1); else render(clock, phaseFade(clock)); };
 
@@ -318,9 +327,6 @@
     const endDrag = () => { dragging = false; };
     canvas.addEventListener("pointerup", endDrag);
     canvas.addEventListener("pointercancel", endDrag);
-
-    new MutationObserver(() => { readColours(); redraw(); })
-      .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     (window as any).colliderRestart = restart;
     (window as any).colliderSetMode = (m: string) => { if (m === "colourful" || m === "quiet" || m === "muted") { mode = m; redraw(); } };

@@ -1,0 +1,58 @@
+---
+// <PaperSheet>: a paper, shown as a printed sheet lying on the notebook and set like the head of
+// a journal article. The papers are in `papers` in src/config/site.ts. The whole sheet is one
+// link to the paper; a link inside its last lines keeps its own target.
+import { papers, type Paper } from "../config/site";
+
+interface Props {
+  paper: keyof typeof papers;
+}
+const { title, href, authors, lines }: Paper = papers[Astro.props.paper];
+
+// Names, dates and places that must not break across two lines.
+const WHOLE = [
+  "Arden S. H. Tsang", "A. S. H. Tsang", "S. Vergani", "A. Kuchmina", "C. de Tomas", "et al.",
+  "Sole author.", "Joint first author.", "Alan Turing Institute", "ChemRxiv preprint", "at EPJC",
+  "November 2026", "December 2026", "March 2026", "NeurIPS 2026",
+];
+const whole = (s: string) => WHOLE.reduce((t, w) => t.replaceAll(w, w.replaceAll(" ", "\u00a0")), s);
+---
+
+<div class="sheet">
+  <p class="title"><a href={href}>{title}</a></p>
+  <p set:html={whole(authors)} />
+  {lines.map((line) => <p class="in" set:html={whole(line)} />)}
+</div>
+
+<style>
+  .sheet {
+    position: relative;
+    padding: 14px 24px;
+    text-align: center;
+    background: var(--sheet);
+    box-shadow:
+      0 0 0 1px rgba(43, 43, 49, 0.3),
+      4px 4px 0 0 var(--sheet),
+      4px 4px 0 1px rgba(43, 43, 49, 0.3),
+      8px 10px 14px -4px rgba(43, 43, 49, 0.22);
+  }
+  .sheet:hover {
+    box-shadow:
+      0 0 0 1.5px #1b1b1e,
+      4px 4px 0 0 var(--sheet),
+      4px 4px 0 1.5px #1b1b1e,
+      8px 10px 14px -4px rgba(43, 43, 49, 0.3);
+  }
+  .sheet p { font: 400 16px/var(--sq) var(--font-print); color: #1b1b1e; text-wrap: balance; }
+  .sheet .title { font-size: 20px; font-weight: 700; }
+  .sheet .title a { color: inherit; }
+  .sheet .title a::after { content: ""; position: absolute; inset: 0; }   /* the whole sheet can be clicked */
+  .sheet .in { font-style: italic; color: var(--soft); }
+  .sheet .in :global(a) { position: relative; }
+  .sheet :global(b) { font-weight: 700; }
+
+  @media (max-width: 480px) {
+    .sheet { padding-inline: 14px; }
+    .sheet .title { font-size: 18px; }
+  }
+</style>

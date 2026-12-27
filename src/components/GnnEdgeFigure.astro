@@ -71,19 +71,9 @@ const PANELS = [
         <div class="gnn-panel">
           <div class="gnn-frame">
             <img
-              class="gnn-img gnn-img--light"
+              class="gnn-img"
               src={`/images/neutrino/gnn-${p.slug}.png`}
               alt={p.alt}
-              width="743"
-              height="943"
-              loading="lazy"
-              decoding="async"
-            />
-            <img
-              class="gnn-img gnn-img--dark"
-              src={`/images/neutrino/gnn-${p.slug}-dark.png`}
-              alt=""
-              aria-hidden="true"
               width="743"
               height="943"
               loading="lazy"
@@ -129,10 +119,6 @@ const PANELS = [
 </figure>
 
 <style>
-  .gnn {
-    margin: var(--space-4) 0 0;
-    max-width: var(--measure);
-  }
   .gnn-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -144,7 +130,6 @@ const PANELS = [
     gap: 2px;
     min-width: 0;
   }
-  /* The panel edge is the theme's hairline, so the figure follows the toggle. */
   .gnn-frame {
     border: var(--hairline) solid var(--border);
     border-radius: var(--radius-sm);
@@ -156,11 +141,6 @@ const PANELS = [
     width: 100%;
     height: auto;
   }
-  /* One variant per theme; the site sets data-theme explicitly, so this follows
-     the toggle rather than the operating system. */
-  .gnn-img--dark { display: none; }
-  :global(:root[data-theme="dark"]) .gnn-img--light { display: none; }
-  :global(:root[data-theme="dark"]) .gnn-img--dark { display: block; }
 
   .gnn-tag {
     font-family: var(--font-mono);
@@ -214,8 +194,6 @@ const PANELS = [
   }
   .gnn-caption {
     margin-top: var(--space-3);
-    font-size: var(--text-sm);
-    color: var(--text-secondary);
   }
 
   /* Narrow: stack, so each panel stays large enough to read. */

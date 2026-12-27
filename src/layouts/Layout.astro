@@ -1,33 +1,25 @@
 ---
-// Layout.astro — base HTML document. Default theme is NOTEBOOK (light/cream
-// paper + ink); the mode toggle switches to the dark "real" (photoreal) view.
-// The choice is persisted in localStorage under "bh-mode" ('notebook' | 'real')
-// and applied before first paint by the inline script below (no flash).
+// Layout.astro — base HTML document: fonts, social tags, search details.
 import "../styles/global.css";
-// Self-hosted webfonts (notebook type system). Fraunces = base serif voice;
-// Rock Salt = the rough graphite TITLE face (notebook only); Mali = the pencil
-// hand, kept around so it's a one-line swap (see --font-title in global.css).
+// Self-hosted webfonts. Fraunces = the text; Rock Salt = the hand that writes
+// the name and the titles.
 import "@fontsource-variable/fraunces";
 import "@fontsource/rock-salt";
-import "@fontsource/mali/400.css";
-import "@fontsource/mali/500.css";
-import "@fontsource/mali/400-italic.css";
-import "@fontsource/mali/500-italic.css";
-// Ma Shan Zheng = a Chinese brush-handwriting face; via per-glyph fallback it
-// only renders the CJK in the name (曾善蘅), Latin still uses Rock Salt.
-import "@fontsource/ma-shan-zheng";
 
 interface Props {
   title: string;
   description?: string;
   /** Social-preview image, root-relative. Defaults to the site card. */
   ogImage?: string;
+  /** Which page this is, for the few rules that differ between pages. */
+  page?: string;
 }
 
 const {
   title,
   description = "Arden Tsang, theoretical and computational physicist.",
-  ogImage = "/images/og-default.png",
+  ogImage = "/images/link-preview.jpg",
+  page,
 } = Astro.props;
 
 // Absolute URLs for the social tags: Open Graph requires them, and Astro.site
@@ -35,18 +27,17 @@ const {
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImageURL = new URL(ogImage, Astro.site).href;
 // The home page's title is the name on its own; every other page gets the name
-// appended so a shared link says whose site it is.
-const ogTitle = Astro.url.pathname === "/" ? title : `${title} — Arden Tsang`;
+// appended, so a tab or a shared link says whose site it is.
+const fullTitle = Astro.url.pathname === "/" ? title : `${title}, Arden Tsang`;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="notebook">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    {/* Notebook (light/cream) is the default; the toggle switches to the dark "real" view. */}
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonical} />
 
@@ -60,37 +51,18 @@ const ogTitle = Astro.url.pathname === "/" ? title : `${title} — Arden Tsang`;
     {/* Social preview. Without these every shared link renders as a bare URL. */}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Arden Tsang" />
-    <meta property="og:title" content={ogTitle} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageURL} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={ogTitle} />
+    <meta property="og:image:alt" content={fullTitle} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
-    {/* Apply the saved view mode before first paint to avoid a flash. Default = notebook. */}
-    <script is:inline>
-      (function () {
-        try {
-          if ((localStorage.getItem("bh-mode") || "notebook") === "real") {
-            document.documentElement.setAttribute("data-theme", "dark");
-          }
-        } catch (e) {}
-      })();
-    </script>
-    {/* Restore the saved island view (full / side) before paint, same as the theme. */}
-    <script is:inline>
-      (function () {
-        try {
-          var v = localStorage.getItem("islands-view");
-          if (v === "full" || v === "side") document.documentElement.setAttribute("data-islands", v);
-        } catch (e) {}
-      })();
-    </script>
-    <title>{title}</title>
+    <title>{fullTitle}</title>
 
     {/* GEO Person Schema for AI Overviews & Search */}
     <script type="application/ld+json" is:inline>
@@ -126,27 +98,11 @@ const ogTitle = Astro.url.pathname === "/" ? title : `${title} — Arden Tsang`;
         ]
       }
     </script>
+
+    {/* Without JavaScript the molecule cannot be drawn; its caption and its file stay. */}
+    <noscript><style is:inline>.cluster-canvas, .cluster-meta { display: none !important; }</style></noscript>
   </head>
-  <body>
-    {/* Graphite grain for notebook-mode titles + the .hand utility. Referenced
-        from CSS as filter:url(#nb-graphite). Kept hidden and present on every
-        page so the reference always resolves (a dangling filter ref would hide
-        the text). Medium grain = light edge roughen + sparse stroke thinning. */}
-    <svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
-      <filter id="nb-graphite" x="-7%" y="-12%" width="114%" height="124%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="6" result="w"></feTurbulence>
-        <feDisplacementMap in="SourceGraphic" in2="w" scale="1.7" xChannelSelector="R" yChannelSelector="G" result="d"></feDisplacementMap>
-        <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="2" seed="8" result="g"></feTurbulence>
-        <feComponentTransfer in="g" result="ga"><feFuncA type="table" tableValues="1 1 1 0.5 0.85 1 1 0.68 1 1"></feFuncA></feComponentTransfer>
-        <feComposite in="d" in2="ga" operator="in"></feComposite>
-      </filter>
-      {/* Deckle: a gentle, irregular paper edge for the notebook island sheets
-          (applied to a border-only layer so the text stays crisp). */}
-      <filter id="paper-edge" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.014 0.02" numOctaves="2" seed="4" result="n"></feTurbulence>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
-      </filter>
-    </svg>
+  <body data-page={page}>
     <slot />
   </body>
 </html>
