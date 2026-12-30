@@ -105,7 +105,7 @@ void main() {
   vec2 upright = (1. - smoothstep(-soft, soft, abs(s.rg) / scale - gridWidth + (grain.g - .5) * .1)) * vec2(s.a, g0.g);
   float rule = max(upright.x, upright.y) * smoothstep(1.9, 2.6, reach) * grid, star = 1. - smoothstep(-soft, soft, s.b / scale + (grain.g - .5) * .7);
   ink = max(ink, max(rule, star * .84) * open);
-  // the ripple: two crests an orbit spread from the middle as low ridges in the paper, lit from the upper left
+  // the ripple: crests spread from the middle as low ridges in the paper, lit from the upper left
   vec2 q = (gl_FragCoord.xy - mid) / unit / lens;
   float r = length(q) + 1e-4, wavefront = r * 6.2831853 / waveLength - wavePhase, ridge = .5 + .5 * sin(wavefront);
   c *= 1. + relief * 2.6 * ridge * ridge * cos(wavefront) * dot(q / r, vec2(-.6, .8)) * smoothstep(.08, .26, r) / sqrt(max(r / .4, 1.));

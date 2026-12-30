@@ -47,6 +47,9 @@ export const site = {
     '<a href="https://openreview.net/forum?id=bg86hkkv7G">Verification Belongs in the Lab</a> (sole author), presented at the ' +
       "NeurIPS 2026 AI for Science workshop, is the paper behind Eden, the verification layer for automated laboratories that I run, " +
       'supported by a <a href="https://blog.cosmos-institute.org/p/announcing-80-new-cosmos-grantees">Cosmos Institute grant</a>.',
+    '<a href="https://arxiv.org/abs/2612.45622">Pathways to Harm from AI in Satellite Systems</a> (co-author, preprint) analyses how AI ' +
+      "in ground operations can cost operators control of a satellite constellation, even when a human approves every command. " +
+      "I was a scientific advisor on the SPAR project behind it.",
     "For my Part III project, with Dr Alex Jenkins and Prof. Hiranya Peiris, I model the " +
       "gravitational-wave background from massive black hole binaries.",
   ],
@@ -79,6 +82,15 @@ export const papers = {
     href: "https://chemrxiv.org/doi/full/10.26434/chemrxiv.15012403/v1",
     authors: "<b>A. S. H. Tsang</b>, A. Kuchmina, C. de Tomas, et al.",
     lines: ["Joint first author. ChemRxiv preprint, November 2026"],
+  },
+  satellites: {
+    title: "Pathways to Harm from AI in Satellite Systems: An Interdisciplinary Analysis for AI Safety and Space Governance",
+    href: "https://arxiv.org/abs/2612.45622",
+    authors: "A. Acker, C. Allen-Ede, L. Chambers, …, <b>A. S. H. Tsang</b>, …, S. Vergani",
+    lines: [
+      "Co-author. Preprint, December 2026. arXiv:2612.45622",
+      "Written in SPAR, the Supervised Program for Alignment Research",
+    ],
   },
   // Served from public/papers/. The filename is what lands in the reader's
   // downloads, so it carries the term the paper actually uses. Swap `href` for
@@ -133,6 +145,7 @@ const allResearchAreas: ResearchArea[] = [
     label: "Interpretability & AI safety",
     short: "AI safety",
     eyebrow: "Inside the Black Box",
+    paper: "satellites",
     blurb:
       "Frontier AI carries a non-trivial chance of catastrophic outcomes, and the systems taking on the most consequential decisions are the ones we can least explain. I work on understanding them.",
   },

@@ -70,7 +70,7 @@ float rule(float x, float w) {
   float f = fwidth(x);
   return (1. - smoothstep(f * w, f * (w + 1.2), .5 - abs(fract(x) - .5))) * (1. - smoothstep(.25, .7, f));
 }
-// the gravitational waves stretch the sheet a little, running outwards
+// the gravitational waves stretch the graph paper, running outwards; the stars keep still
 vec2 ripple(vec2 q) {
   float r = length(q) + 1e-4;
   return q + q / r * wave * smoothstep(.12, .4, r) / sqrt(max(r / .4, 1.)) * sin(r * 6.2831853 / waveLength - wavePhase);
@@ -125,7 +125,7 @@ void main() {
       // where this line of sight lands on a flat sheet far behind the holes
       vec2 q = c.z > .02 ? c.xy / c.z : c.xy * 50.;
       if (k == 0) {
-        sheet = ripple(q);
+        sheet = q;
         onSheet = c.z > .02 ? 1. : 0.;
         // the graph paper stands closer than the stars; moved: by how many squares the light has been bent aside here
         vec3 land = p + e * (behind - dot(p, ahead)) / max(c.z, .02);

@@ -17,15 +17,17 @@ const TINT = 0.34;          // how red the gas of one hole is, and how blue the 
 const SQUARE = 28;          // graph paper: size of a square in pixels
 const LINES = 0.5;          // graph paper: strength of its lines
 const LINE_WIDTH = 0.42;    // graph paper: half the width of a line in pixels
-const WAVES = 0.006;        // how far the gravitational waves stretch the graph paper
+const WAVES = 0.016;        // how far the gravitational waves stretch the graph paper
+const RELIEF = 0.065;        // how strongly they are embossed in it
 
 // ---- the pair and the camera, in units of the pair's combined Schwarzschild radius ------------
 const MASS_A = 0.6, MASS_B = 1 - MASS_A;
-const GAP = 7;              // distance between the holes
+const GAP = 7.42;           // distance between the holes
 const SPEED = Math.sqrt(0.5 / GAP);
 const DISTANCE = 11;        // from the camera to the pair
 const LENS = 1.5;           // focal length
 const TILT = 76;            // how far the orbit is tipped away from us (degrees, 90 is edge-on)
+const STEEPEST = 29;        // dragging stops this many degrees short of looking straight down on the orbit, or straight up at it
 const PAPER_BEHIND = 26;    // from the pair to the graph paper
 const TAU = Math.PI * 2;
 
@@ -178,7 +180,7 @@ export function drawBlackHoles(canvas: HTMLCanvasElement, giveUp: () => void) {
     look({
       size: [W, H], mid: [middle * density, H / 2], unit: unit * density, density, lens: LENS, clock, ...waves,
       gasMap: GAS, skyMap: SKY, orbitMap: ORBIT[turn], lastMap: ORBIT[1 - turn], hueMap: HUE, grainMap: GRAIN,
-      hue: TINT, moved: known, pace, relief: 0.028, grid: LINES, gridWidth: LINE_WIDTH,
+      hue: TINT, moved: known, pace, relief: RELIEF, grid: LINES, gridWidth: LINE_WIDTH,
     });
     paint(density, H, 1);
     turn = 1 - turn;
@@ -187,6 +189,7 @@ export function drawBlackHoles(canvas: HTMLCanvasElement, giveUp: () => void) {
 
   // ---- dragging, and keeping time --------------------------------------------------------------
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const steepest = (STEEPEST * Math.PI) / 180;
   let held: [number, number] | null = null, changed = false, stopped = false;
   const stop = () => { if (stopped) return; stopped = true; giveUp(); };
   canvas.addEventListener("webglcontextlost", stop);
@@ -199,7 +202,7 @@ export function drawBlackHoles(canvas: HTMLCanvasElement, giveUp: () => void) {
   canvas.addEventListener("pointermove", (e) => {
     if (!held) return;
     angle += (e.clientX - held[0]) * 0.003;
-    tilt = Math.min(1.53, Math.max(0.5, tilt + (held[1] - e.clientY) * 0.002));
+    tilt = Math.min(Math.PI - steepest, Math.max(steepest, tilt + (held[1] - e.clientY) * 0.002));
     held = [e.clientX, e.clientY];
     changed = true;
   });
