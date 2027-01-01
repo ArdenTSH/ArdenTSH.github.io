@@ -70,10 +70,11 @@ float rule(float x, float w) {
   float f = fwidth(x);
   return (1. - smoothstep(f * w, f * (w + 1.2), .5 - abs(fract(x) - .5))) * (1. - smoothstep(.25, .7, f));
 }
-// the gravitational waves stretch the graph paper, running outwards; the stars keep still
+// the gravitational waves, running outwards: they stretch space one way while they squeeze it the other way, and
+// the two directions turn with the pair, so the squeezed places lie on a spiral with two arms
 vec2 ripple(vec2 q) {
-  float r = length(q) + 1e-4;
-  return q + q / r * wave * smoothstep(.12, .4, r) / sqrt(max(r / .4, 1.)) * sin(r * 6.2831853 / waveLength - wavePhase);
+  float r = length(q) + 1e-4, a = r * 6.2831853 / waveLength - wavePhase;
+  return wave * smoothstep(.02, .18, r) / sqrt(max(r / .4, 1.)) * (cos(a) * vec2(q.x, -q.y) - sin(a) * q.yx) / r;
 }
 void main() {
   vec4 g = vec4(0.), first = vec4(0.);
@@ -125,13 +126,16 @@ void main() {
       // where this line of sight lands on a flat sheet far behind the holes
       vec2 q = c.z > .02 ? c.xy / c.z : c.xy * 50.;
       if (k == 0) {
-        sheet = q;
         onSheet = c.z > .02 ? 1. : 0.;
         // the graph paper stands closer than the stars; moved: by how many squares the light has been bent aside here
         vec3 land = p + e * (behind - dot(p, ahead)) / max(c.z, .02);
         vec2 on = vec2(dot(land, right), dot(land, up)) / (length(eye) + behind);
         moved = length(on - s / lens) * squares;
-        ruled = ripple(on) * squares;
+        // the stars are carried along by the paper they are seen against, half as far; beside a hole, where
+        // the light is bent so much that the waves would only tangle the lines, both keep still
+        vec2 push = ripple(on) * smoothstep(4., 7., close);
+        ruled = (on + push) * squares;
+        sheet = q + push * .5;
       }
     }
   }

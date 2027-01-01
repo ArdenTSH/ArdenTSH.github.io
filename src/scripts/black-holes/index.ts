@@ -17,8 +17,7 @@ const TINT = 0.34;          // how red the gas of one hole is, and how blue the 
 const SQUARE = 28;          // graph paper: size of a square in pixels
 const LINES = 0.5;          // graph paper: strength of its lines
 const LINE_WIDTH = 0.42;    // graph paper: half the width of a line in pixels
-const WAVES = 0.016;        // how far the gravitational waves stretch the graph paper
-const RELIEF = 0.065;        // how strongly they are embossed in it
+const WAVES = 0.014;        // how far the gravitational waves stretch the graph paper and the stars
 
 // ---- the pair and the camera, in units of the pair's combined Schwarzschild radius ------------
 const MASS_A = 0.6, MASS_B = 1 - MASS_A;
@@ -137,7 +136,6 @@ export function drawBlackHoles(canvas: HTMLCanvasElement, giveUp: () => void) {
     const eye = [0, -DISTANCE * st, DISTANCE * ct], ahead = [0, st, -ct];
     const right = [Math.cos(roll), Math.sin(roll) * ct, Math.sin(roll) * st];
     const up = [-Math.sin(roll), Math.cos(roll) * ct, Math.cos(roll) * st];
-    const waves = { wavePhase: (clock * TAU) / 14, waveLength: 0.27 };
 
     // how far the faster hole moves across the page between two drawings, in CSS pixels
     const onPage = (r: number, a: number) => {
@@ -166,7 +164,7 @@ export function drawBlackHoles(canvas: HTMLCanvasElement, giveUp: () => void) {
     gl.viewport(0, 0, w, h);
     scene({
       size: [w, h], mid: [(middle * w) / all, h / 2], unit: (unit * w) / all,
-      eye, right, up, ahead, lens: LENS, clock, ...waves, wave: WAVES,
+      eye, right, up, ahead, lens: LENS, clock, wavePhase: (clock * TAU) / 14, waveLength: 0.27, wave: WAVES,
       holeA: [MASS_B * GAP * c, MASS_B * GAP * s, 0], velA: [-MASS_B * SPEED * s, MASS_B * SPEED * c, 0], massA: MASS_A,
       holeB: [-MASS_A * GAP * c, -MASS_A * GAP * s, 0], velB: [MASS_A * SPEED * s, -MASS_A * SPEED * c, 0], massB: MASS_B,
       inner: 1.6, width: 8, gain: 0.5, falloff: 0.8,      // the gas: where it begins, how far it reaches, how bright it is
@@ -178,9 +176,9 @@ export function drawBlackHoles(canvas: HTMLCanvasElement, giveUp: () => void) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, W, H);
     look({
-      size: [W, H], mid: [middle * density, H / 2], unit: unit * density, density, lens: LENS, clock, ...waves,
+      size: [W, H], unit: unit * density, density, clock,
       gasMap: GAS, skyMap: SKY, orbitMap: ORBIT[turn], lastMap: ORBIT[1 - turn], hueMap: HUE, grainMap: GRAIN,
-      hue: TINT, moved: known, pace, relief: RELIEF, grid: LINES, gridWidth: LINE_WIDTH,
+      hue: TINT, moved: known, pace, grid: LINES, gridWidth: LINE_WIDTH,
     });
     paint(density, H, 1);
     turn = 1 - turn;

@@ -7,10 +7,10 @@ precision highp float;
 out vec4 colour;
 // density = canvas pixels per CSS pixel
 uniform float unit;
-uniform vec2 size, mid;
+uniform vec2 size;
 uniform sampler2D gasMap, skyMap, orbitMap, lastMap, grainMap, hueMap;
 uniform float hue;
-uniform float moved, pace, clock, density, lens, wavePhase, waveLength, relief, grid, gridWidth;
+uniform float moved, pace, clock, density, grid, gridWidth;
 // One ink on one sheet. The paper is cream; a thin film of ink left on the plate makes it tan, and the plate is wiped clean where the gas is bright.
 const vec3 CREAM = vec3(.945, .912, .836), TAN = vec3(.750, .716, .648), INK = vec3(.076, .064, .056);
 // the gas of one hole is printed in an ink with a little red in it, the other's with a little blue
@@ -105,10 +105,6 @@ void main() {
   vec2 upright = (1. - smoothstep(-soft, soft, abs(s.rg) / scale - gridWidth + (grain.g - .5) * .1)) * vec2(s.a, g0.g);
   float rule = max(upright.x, upright.y) * smoothstep(1.9, 2.6, reach) * grid, star = 1. - smoothstep(-soft, soft, s.b / scale + (grain.g - .5) * .7);
   ink = max(ink, max(rule, star * .84) * open);
-  // the ripple: crests spread from the middle as low ridges in the paper, lit from the upper left
-  vec2 q = (gl_FragCoord.xy - mid) / unit / lens;
-  float r = length(q) + 1e-4, wavefront = r * 6.2831853 / waveLength - wavePhase, ridge = .5 + .5 * sin(wavefront);
-  c *= 1. + relief * 2.6 * ridge * ridge * cos(wavefront) * dot(q / r, vec2(-.6, .8)) * smoothstep(.08, .26, r) / sqrt(max(r / .4, 1.));
   c *= 1. + (grain.a - .5) * .045 + (grain.g - .5) * .022;
   c = mix(c, mix(INK, tint, gasInk / max(ink, 1e-3)), clamp(ink, 0., 1.));
   colour = vec4(c, 1.);

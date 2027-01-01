@@ -6,11 +6,14 @@
 
 export const site = {
   name: "Arden Tsang",
-  // Follows the name in the browser tab. On the home page it is drawn from
-  // outlines (src/components/ChineseName.astro), so no Chinese font is loaded.
-  nameZh: "(曾)善蘅",
+  // The name in full: the title of the home page, and its browser tab.
+  fullName: "Arden Si Heng Tsang",
+  // Follows the full name, all of it in brackets because it is the same name again.
+  // On the home page it is drawn from outlines (src/components/ChineseName.astro),
+  // so no Chinese font is loaded.
+  nameZh: "(曾善蘅)",
   // The line above the name on the home page.
-  eyebrow: "Theoretical & computational physics",
+  eyebrow: "Computational physics & machine learning",
   // The home hero paragraph. One sentence (or clause) per line for readability;
   // the lines are joined with single spaces at build time.
   // Proportion rule: this states what Arden is AT. The sections below are the
